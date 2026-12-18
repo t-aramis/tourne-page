@@ -1,3 +1,4 @@
+/* Les sagas, les auteurs et les genres typés sont dans univers.js. */
 /* Tournepage : un clin d'œil dessiné à la couverture-type de chaque maison d'édition.
    Versions simplifiées et transposées dans la palette de l'application, sans logo ni monogramme.
 
@@ -5,6 +6,7 @@
    re    = comment reconnaître l'éditeur dans une notice
    fond  = couleur du papier ; titre, auteur = couleurs du texte
    texte = place du texte, en centièmes de la largeur : haut, gauche, droite, al (left, center, right), h (hauteur, pour centrer) ou max (hauteur à ne pas dépasser)
+   police = didot, cinzel ou anton ; sinon la police de l'application (sans: true pour la linéale)
    dos   = [fond, texte, bande] du livre couché dans la pile
    variante = couleurs qui changent d'un titre à l'autre (remplace fond, titre, auteur ou dos)
    decor = formes SVG dans un cadre de 100 sur 150 ; h est un nombre propre à chaque titre, pour varier les illustrations */
@@ -26,13 +28,20 @@ const olivier = (c, v) => {
   const F = []; for (let i = 0; i < 78; i++) { const g = i * 2.39996, r = Math.sqrt(i / 78), x = 50 + Math.cos(g) * r * 35, y = 88 + Math.sin(g) * r * 20 - (1 - Math.abs(x - 50) / 36) * 4; F.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.6" ry="1.9" fill="${i % 9 === 4 ? v : c}" transform="rotate(${(i * 47) % 180} ${x.toFixed(1)} ${y.toFixed(1)})"/>`); }
   return `<path d="M42 139q6 -7 4 -16q-2 -9 -12 -17l3 -3q9 6 13 12q1 -9 -2 -17h5q2 9 1 17q5 -8 13 -11l2 3q-10 7 -11 16q0 9 6 16z" fill="${c}"/>${F.join('')}<path d="M24 139h52" stroke="${c}" stroke-width="1.6"/>`;
 };
+const NOIR = '#1B1B2E', FORMES = { nouvelles: 'nouvelles', theatre: 'théâtre', poesie: 'poèmes', essai: 'essai', histoire: 'essai', sciences: 'essai', psycho: 'essai', bio: 'récit', jeunesse: 'roman' };
+const mention = (t, y, c) => `<text x="50" y="${y}" text-anchor="middle" font-family="didot" font-style="italic" font-size="${c}" fill="${NOIR}">${t}</text>`;
+const fleuron = (x, y, c) => `<path d="M${x} ${y - 5}q2.6 3 0 5q-2.6 -2 0 -5zM${x} ${y + 5}q2.6 -3 0 -5q-2.6 2 0 5zM${x - 8} ${y}q4 -3 7 0q-3 3 -7 0zM${x + 8} ${y}q-4 -3 -7 0q3 3 7 0z" fill="${c}"/>`;
+/* Largeur moyenne des lettres et des mots dans chaque police */
+/* Largeur réelle de chaque lettre (espace à ~, en 1/80 de corps) : sert à choisir la taille du titre */
+const CHASSE = {"titre": "7<FSSdi5KKSS;:;ISSSSSSSSSS;;KSKJce\\]cZXccDUeVjeaZaaW[ecvcaZKIKKKKPVMWMEQY@A^@pYSXWNIHYUrSULKKKX;", "sans": ":;DYXj\\7??HR;H9LXBPTVTULUU:;RRRMs\\Y\\]US^^:RYSk`aWaZXS^\\sYZT?L?RGTPUPUQBUS78P7gSSUUBL@RPhPTLC:CR;", "didot": "?;EMLk_4AACU5B::QJPPOQRIPP:<RWRGb_\\T_[W[`A<aWl^\\S]XLX_]t_ZX?R?KJ=KOFSH=MS:6Q:iSNRPDD=SMbLNHK4KU?", "cinzel": "79@QP^d3EEBI5A5EWBTPUOUOSU55JIIHr\\YaeVSfhBB`TohiWj_QXe]q][XDEDOKNWSZ_PN]_?>YOhaaR`XLS[ViWVTA8AK7", "anton": "65EOHxM4::G?6<5CK=KKKKKKKK67=<=JhJIIJDCJK5HIC_KJIJIHCII\\JGD<C<I@<JKJKJ9KK68J7`KKKK?I;KH[HHB>4>J6"};
+const large = (mot, police) => [...mot.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, '\x7f').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/[«»–—…]/g, 'm').replace(/\u00a0/g, ' ')].reduce((s, x) => { const k = x.charCodeAt(0) - 32; return s + ((police.charCodeAt(k >= 0 && k < 96 ? k : 78) - 35) / 80); }, 0);
 const centre = (haut, plus = {}) => ({ haut, gauche: 13, droite: 13, al: 'center', ...plus });
 const MAISONS = {
-  gallimard: { nom: 'Gallimard', re: /\bgallimard\b|\bn ?r ?f\b/, fond: DRAGEE, titre: ROUGE, auteur: NUIT, texte: centre(27), dos: ['#FFE3EC', ROUGE, NUIT], decor: () => filet(5.5, NUIT, 1.1) + filet(8.5, ROUGE, .9) + filet(10.6, ROUGE, .9) },
+  gallimard: { nom: 'Gallimard', re: /\bgallimard\b|\bn ?r ?f\b/, fond: '#FFF6DF', titre: '#C8141B', auteur: NOIR, police: 'didot', corps: 19, texte: centre(20, { gauche: 13, droite: 13, max: 78 }), ecart: 8, grandAuteur: 9.4, dos: ['#FFF6DF', '#C8141B', NOIR], decor: (h, b) => filet(5, NOIR, .9) + filet(7.4, '#C8141B', .6) + filet(9, '#C8141B', .6) + mention(FORMES[b.genre] || 'roman', 111, 6.4) + fleuron(50, 126, '#C8141B') },
   grasset: { nom: 'Grasset', re: /\bgrasset\b/, fond: PALE, titre: VERT, auteur: BRUN, texte: { haut: 22, gauche: 12, droite: 11, al: 'right' }, dos: [PALE, VERT, BRUN], decor: () => `<path d="M62 134h27" stroke="${BRUN}" stroke-width="1.6"/>` },
   seuil: { nom: 'Seuil', re: /\bseuil\b/, fond: BLANC, titre: NUIT, auteur: ROUGE, texte: centre(26, { gauche: 14, droite: 14 }), dos: [ROUGE, BLANC, BLANC], decor: () => filet(5, ROUGE, 6) },
   minuit: { nom: 'Éditions de Minuit', re: /\bminuit\b/, fond: BLANC, titre: KLEIN, auteur: NUIT, texte: centre(19), ecart: 22, dos: [KLEIN, BLANC, BLANC], decor: () => filet(5, KLEIN, 1.2) },
-  actessud: { nom: 'Actes Sud', re: /\bactes sud\b/, etroit: true, fond: DRAGEE, titre: NUIT, auteur: ROUGE, texte: centre(11, { gauche: 8, droite: 8, max: 54 }), dos: ['#FF9EC4', NUIT, ROUGE], decor: h => image(h, 9, 66, 82, 74) },
+  actessud: { nom: 'Actes Sud', re: /\bactes sud\b/, fond: DRAGEE, titre: NUIT, auteur: ROUGE, texte: centre(11, { gauche: 8, droite: 8, max: 47 }), dos: ['#FF9EC4', NUIT, ROUGE], decor: h => image(h, 9, 60, 82, 81) },
   flammarion: { nom: 'Flammarion', re: /\bflammarion\b/, fond: BLANC, titre: ROUGE, auteur: NUIT, texte: { haut: 16, gauche: 11, droite: 8, al: 'left' }, dos: [BLANC, ROUGE, ROUGE], decor: () => `<path d="M11 130h78" stroke="${ROUGE}" stroke-width="1.4"/><path d="M11 10h14" stroke="${NUIT}" stroke-width="2.4"/>` },
   albinmichel: { nom: 'Albin Michel', re: /\balbin michel\b/, fond: BLANC, titre: NUIT, auteur: ROUGE, texte: centre(26, { gauche: 14, droite: 14 }), dos: [BLANC, NUIT, ROUGE], decor: () => filet(8, ROUGE, .9) + [[8, 8], [92, 8], [8, 142], [92, 142]].map(([x, y]) => `<rect x="${x - 3}" y="${y - 3}" width="6" height="6" fill="${NUIT}"/>`).join('') },
   stock: { nom: 'Stock', re: /\bstock\b/, fond: NUIT, titre: CIEL, auteur: BLANC, texte: { haut: 24, gauche: 12, droite: 11, al: 'right' }, dos: [NUIT, CIEL, CIEL], decor: () => '' },
@@ -87,19 +96,25 @@ const habille = (m, b) => m.variante ? { ...m, ...m.variante(hache(norme(b.titre
 /* Dessin complet : papier, décor, texte (auteur puis titre, comme sur la plupart des couvertures françaises) */
 function couvMaison(m, b, at, tag, h) {
   m = habille(m, b);
-  const t = m.texte, l = 100 - t.gauche - t.droite, n = (b.titre || '').length, mot = Math.max(1, ...String(b.titre).split(/[\s-]+/).map(x => x.length));
+  const titre = String(b.titre || '').replace(/ (?=\d+$)/, '\u00a0'), t = m.texte, l = 100 - t.gauche - t.droite, n = titre.length;
   // Corps du titre : le plus grand qui tienne dans la place prévue
-  const place = (t.h || t.max || 88) - (m.ecart || 5) - (b.auteurs?.[0]?.length > 18 ? 19 : 10) - (m.trait ? 18 : 0); let corps = Math.min(m.corps || 15, l / mot / .72);
-  while (corps > 4.5 && Math.ceil(n * 1.12 * corps * .57 / l) * corps * (m.ligne || 1.08) > Math.min(place, m.corps ? place : n > 24 ? 46 : 34)) corps -= .3;
-  corps = corps.toFixed(1);
-  const T = `<span class="t" style="font-size:${corps}cqw;color:${m.titre}${m.sans ? ';font-family:var(--texte);font-weight:700' : ''}${m.ligne ? ';padding-bottom:.18em;line-height:' + m.ligne : ''}">${esc(b.titre)}</span>`, A = `<span class="au" style="color:${m.auteur}${m.trait ? `;padding-bottom:3cqw;border-bottom:1.4cqw solid ${m.trait}` : ''}">${esc(b.auteurs?.[0] || '')}</span>`;
-  return `<${tag} class="couv m${m.etroit ? ' etroit' : ''}" lang="fr" style="--c:${m.fond};--f:${m.titre}" ${at}><svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">${m.decor(h, b, m)}</svg><span class="tx" style="top:${t.haut}cqw;left:${t.gauche}cqw;right:${t.droite}cqw;text-align:${t.al};gap:${m.ecart || 5}cqw${t.h ? `;height:${t.h}cqw;justify-content:center` : ''}">${m.inverse ? T + A : A + T}</span></${tag}>`;
+  const place = (t.h || t.max || 88) - (m.ecart || 5) - (b.auteurs?.[0]?.length > 18 ? 19 : 10) - (m.trait ? 18 : 0); const P = CHASSE[m.sans ? 'sans' : m.police] || CHASSE.titre, mots = titre.split(/ |(?<=-)/).map(w => [large(w, P) * 1.03, /-$/.test(w) ? 0 : large(' ', P)]);
+  let corps = Math.min(m.corps || 15, l / Math.max(.3, ...mots.map(w => w[0])));
+  const lignes = () => { let k = 1, x = 0; for (const [w, e] of mots) { if (x && (x + w) * corps > l) { k++; x = 0; } x += w + e; } return k; };
+  while (corps > 4.5 && lignes() * corps * (m.ligne || (m.police === 'anton' ? 1.22 : 1.12)) > Math.min(place, m.corps ? place : n > 24 ? 46 : 34)) corps -= .3;
+  corps = Math.floor(corps * 10) / 10;
+  const T = `<span class="t" style="font-size:${corps}cqw;color:${m.titre}${m.sans ? ';font-family:var(--texte);font-weight:700' : m.police ? `;font-family:${m.police};line-height:${m.police === 'anton' ? 1.2 : 1.1}` : ''}${m.ligne ? ';padding-bottom:.18em;line-height:' + m.ligne : ''}">${esc(titre)}</span>`, A = `<span class="au" style="color:${m.auteur}${m.police === 'didot' && m.grandAuteur ? `;font-family:didot;font-weight:400;font-size:max(${m.grandAuteur}cqw,9px)` : ''}${m.trait ? `;padding-bottom:3cqw;border-bottom:1.4cqw solid ${m.trait}` : ''}">${esc(b.auteurs?.[0] || '')}</span>`;
+  return `<${tag} class="couv m" lang="fr" style="--c:${m.fond};--f:${m.titre}" ${at}><svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">${m.decor(h, b, m)}</svg><span class="tx" style="top:${t.haut}cqw;left:${t.gauche}cqw;right:${t.droite}cqw;text-align:${t.al};gap:${m.ecart || 5}cqw${t.h ? `;height:${t.h}cqw;justify-content:center` : ''}">${m.inverse ? T + A : A + T}</span></${tag}>`;
 }
 /* Autres collections sans dessin attitré : couverture libre */
 const HORS = /\bgarnier\b|\bchamps\b|\bpoche\b|\bjeunesse\b|\bjunior\b|\bbouquins\b|\bbd\b|bande dessinee|\bfrance loisirs\b|grand livre du mois/;
 const PAR_TITRE = new Map(Object.entries(EDITEURS).flatMap(([k, t]) => t.map(x => [x, k])));
 function maisonDe(b) {
-  if (b.dessin) return COLLECTIONS[b.dessin] || null;            // choisi à la main ('libre' = couverture libre)
+  if (b.dessin && b.dessin !== 'edition') return COLLECTIONS[b.dessin] || null;            // choisi à la main ('libre' = couverture libre)
+  const libre = b.dessin !== 'edition';
+  return libre && universDe(b) || (b.editeur || !libre) && editionDe(b) || libre && universDe(b, true) || editionDe(b);
+}
+function editionDe(b) {
   if (b.genre === 'bd' || b.genre === 'manga') return null;
   const e = Sources.norme(b.editeur), c = e + ' ' + Sources.norme(b.collection);
   if (!e) { // éditeur inconnu : celui de l'édition d'origine, si le livre fait partie de la sélection
