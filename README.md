@@ -21,18 +21,29 @@ Le dépôt est public, mais il ne contient que l'application. Tes livres et tes 
 
 Elle s'ouvre ensuite même sans connexion. Seule la recherche de livres a besoin d'Internet.
 
-## 3. Tes données
+## 3. Ton profil, pour retrouver la même bibliothèque partout
 
-Tout est enregistré dans le navigateur de chaque appareil. Pense à faire une sauvegarde de temps en temps : **Réglages**, puis **Sauvegarder**.
-Sur iPhone, Safari peut effacer les données d'un site resté longtemps sans visite : installe l'application sur l'écran d'accueil.
+Sans profil, tes livres restent dans le navigateur de chaque appareil. Avec un profil, ils se mettent à jour tout seuls entre ton ordinateur, ton téléphone et ta tablette.
 
-### Retrouver la même bibliothèque sur ordinateur et téléphone (facultatif)
+**Une seule fois, sur le premier appareil :**
 
-1. Ouvre <https://github.com/settings/tokens/new>.
-2. Note : `Tournepage`. Expiration : à ton choix. Coche **uniquement** la case **gist**. Clique sur **Generate token** et copie le jeton (`ghp_…`).
-3. Dans l'application : **Réglages**, **Ordinateur et téléphone**, colle le jeton, **Activer**. Fais la même chose sur chaque appareil.
+1. Dans l'application, ouvre **Réglages**, puis **Créer mon profil**.
+2. Clique sur **Ouvrir GitHub**. Le formulaire est déjà rempli (nom « Tournepage », sans expiration, autorisation « Gists » seulement). En bas de la page, clique sur **Generate token**, confirme, puis copie la clé.
+3. Colle la clé dans l'application, choisis un nom de profil et un mot de passe d'au moins 12 caractères.
 
-Le jeton reste dans ton navigateur. Ne le mets jamais dans les fichiers du dépôt. La copie est rangée dans un Gist « secret » : il n'est listé nulle part, mais quiconque aurait son adresse exacte pourrait le lire.
+**Sur chaque autre appareil :** ouvre l'application, **Réglages**, **Me connecter**, puis le nom du profil et le mot de passe. C'est tout.
+
+La synchronisation se fait à l'ouverture, après chaque changement, au retour du réseau et toutes les 45 secondes tant que l'application est affichée. Sans connexion, tu peux continuer : tout part au retour du réseau. Si tu modifies la même fiche ou la même liste sur deux appareils, la modification la plus récente est gardée.
+
+**À savoir**
+
+- Ton compte GitHub contient alors deux petits fichiers (« gists ») : ne les supprime pas. Leur contenu est chiffré avant l'envoi.
+- Le gist du profil est public, sinon tes autres appareils ne pourraient pas le trouver. Son nom est visible, pas son contenu. Choisis donc un mot de passe long et qui ne sert nulle part ailleurs.
+- Mot de passe oublié : un appareil encore connecté peut le changer (**Gérer mon profil**). Sinon, personne ne peut le retrouver ; tu peux créer un nouveau profil depuis un appareil qui contient encore tes livres.
+- Appareil perdu : supprime la clé « Tournepage » dans GitHub (**Settings**, **Developer settings**, **Fine-grained tokens**), puis donne une nouvelle clé au profil.
+- GitHub supprime les clés restées un an sans servir.
+
+Fais quand même une sauvegarde de temps en temps : **Réglages**, puis **Sauvegarder**. Sur iPhone, Safari peut effacer les données d'un site resté longtemps sans visite ; l'installer sur l'écran d'accueil l'évite en grande partie.
 
 ## 4. D'où viennent les livres
 
@@ -43,7 +54,7 @@ Le jeton reste dans ton navigateur. Ne le mets jamais dans les fichiers du dép�
 ## 5. Personnaliser
 
 - `donnees.js` : les livres utilisés pour les conseils, les prix littéraires, les repères de la pile, les thèmes du bingo. Une ligne par élément.
-- `couvertures.js` : le dessin de chaque maison d'édition (papier, cadre, couleurs et place du texte, décor). Ce sont des clins d'œil simplifiés, sans logo. Une maison de plus = un bloc de plus.
+- `couvertures.js` : le dessin de chaque maison d'édition et de chaque collection de poche (papier, cadre, couleurs et place du texte, décor). Ce sont des clins d'œil simplifiés, sans logo. Une maison de plus = un bloc de plus.
 - `style.css` : les couleurs sont tout en haut.
 
 Après une modification, envoie le fichier changé sur GitHub de la même façon (**Add file**, **Upload files**). L'application se met à jour à l'ouverture suivante.

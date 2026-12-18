@@ -55,10 +55,13 @@ let signalT = 0; const signale = () => { clearTimeout(signalT); signalT = setTim
 function enreg(c, o) { o = { ...o, id: o.id || uid(), maj: Date.now() }; for (const k in o) if (o[k] === undefined || o[k] === '') delete o[k]; E[c].set(o.id, o); delete SUPPR[o.id]; Base.met(c, o); signale(); return o; }
 function ote(c, id) { const o = E[c].get(id); E[c].delete(id); SUPPR[id] = Date.now(); Base.ote(c, id); Base.divers('suppr', SUPPR); signale(); return o; }
 const regle = ch => { R = { ...R, ...ch, maj: Date.now() }; Base.divers('reglages', R); signale(); };
-const majLivre = (id, ch) => enreg('livres', { ...E.livres.get(id), ...ch });
-const livres = () => [...E.livres.values()], L = id => E.livres.get(id), seances = () => [...E.seances.values()];
+/* Un livre de statut « hors » figure seulement dans des listes : il ne compte ni dans la bibliothèque, ni dans la pile à lire, les challenges ou les statistiques */
+const majLivre = (id, ch) => { const a = E.livres.get(id); return enreg('livres', { ...a, ...(a?.statut === 'hors' && ch.statut && ch.statut !== 'hors' ? { ajout: iso() } : {}), ...ch }); };
+const tous = () => [...E.livres.values()], livres = () => tous().filter(b => b.statut !== 'hors'), L = id => E.livres.get(id), seances = () => [...E.seances.values()];
 const pref = () => ({ but: 20, unite: 'pages', ...R });
 const auteur = b => (b.auteurs || []).join(', ');
+const horsDe = b => { const k = cleL(b); return tous().find(x => x.statut === 'hors' && cleL(x) === k); };
+const mesListes = () => [...E.listes.values()].sort((a, b) => (a.cree || 0) - (b.cree || 0)), dansDesListes = id => mesListes().filter(l => l.livres.includes(id));
 const cleL = b => Sources.cle({ titre: b.titre, genre: b.genre, auteurs: b.auteurs?.length ? b.auteurs : [''] });
 
 /* ---------- calculs ---------- */
@@ -164,15 +167,30 @@ function conseils({ envies = [], longueur = '', genre = '', audace = 0, n = 8 } 
 }
 function classePal() { const p = profil(); return livres().filter(b => b.statut === 'pal').map(b => { const c = connu(b) || {}; return { b, ...evalue({ titre: b.titre, auteurs: b.auteurs || [], genre: b.genre, annee: anneeO(b), longueur: taille(b.pages) || c.longueur, pays: c.pays, tags: c.tags }, p) }; }).sort((a, b) => b.s - a.s); }
 
-/* ---------- synchronisation facultative par un Gist GitHub ---------- */
+/* ---------- profil et synchronisation ----------
+   Le profil est un fichier public du compte GitHub (un « gist »). Il contient, chiffrés par le mot de passe :
+   la clé GitHub, l'adresse du fichier de données et la clé qui chiffre ces données.
+   Sur un nouvel appareil, le nom du profil et le mot de passe suffisent donc à tout retrouver. */
+const b64 = { de: u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); }, vers: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
+const Coffre = {
+  tours: 600000, hasard: n => crypto.getRandomValues(new Uint8Array(n)),
+  async cleDe(mdp, sel, tours) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(mdp.normalize('NFC').trim()), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sel, iterations: tours }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); },
+  brute: k => crypto.subtle.importKey('raw', b64.vers(k), 'AES-GCM', false, ['encrypt', 'decrypt']),
+  async ferme(cle, o) { const iv = this.hasard(12); return { iv: b64.de(iv), donnees: b64.de(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cle, new TextEncoder().encode(JSON.stringify(o))))) }; },
+  async ouvre(cle, x) { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64.vers(x.iv) }, cle, b64.vers(x.donnees)))); }
+};
+const erreur = code => Object.assign(new Error(code), { code });
 const Synchro = {
-  c: memo.lis('sync', null), etat: '', t: 0, enCours: false, encore: false,
+  c: (x => x?.nom ? x : null)(memo.lis('sync', null)), etat: '', dejaVu: false, refus: false, t: 0, enCours: false, encore: false,
   garde(x) { this.c = x; memo.met('sync', x); },
-  async api(chemin, o = {}) {
-    const r = await fetch('https://api.github.com' + chemin, { ...o, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + this.c.jeton, ...(o.body ? { 'Content-Type': 'application/json' } : {}) } });
+  async api(chemin, o = {}, jeton = this.c?.jeton) {
+    const r = await fetch('https://api.github.com' + chemin, { ...o, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', ...(jeton ? { Authorization: 'Bearer ' + jeton } : {}), ...(o.body ? { 'Content-Type': 'application/json' } : {}) } });
     if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), { status: r.status }); return r.json();
   },
-  paquet() { return { app: 'tournepage', version: 1, date: new Date().toISOString(), livres: livres(), seances: seances(), listes: [...E.listes.values()], defis: [...E.defis.values()], reglages: R, suppr: SUPPR }; },
+  async lisFichier(id, nom, jeton) { const f = (await this.api('/gists/' + id, {}, jeton)).files[nom]; if (!f) throw Object.assign(new Error('absent'), { status: 404 }); if (!f.truncated) return f.content; const r = await fetch(f.raw_url, { cache: 'no-store' }); if (!r.ok) throw new Error('lecture'); return r.text(); },
+  async dechiffre(txt, cle) { const x = JSON.parse(txt); return x.donnees ? Coffre.ouvre(await Coffre.brute(cle), x) : x; },
+  async chiffre(P, cle) { return JSON.stringify(cle ? { app: 'tournepage-donnees', v: 1, ...await Coffre.ferme(await Coffre.brute(cle), P) } : P); },
+  paquet() { return { app: 'tournepage', version: 1, date: new Date().toISOString(), livres: tous(), seances: seances(), listes: [...E.listes.values()], defis: [...E.defis.values()], reglages: R, suppr: SUPPR }; },
   fusionne(d) { // pour chaque fiche, la version la plus récente l'emporte
     let recu = 0; const S = { ...SUPPR }; for (const [id, t] of Object.entries(d.suppr || {})) S[id] = Math.max(S[id] || 0, +t || 0);
     for (const c of COLL) for (const o of Array.isArray(d[c]) ? d[c] : []) {
@@ -184,29 +202,50 @@ const Synchro = {
     if (d.reglages && (d.reglages.maj || 0) > (R.maj || 0)) { R = d.reglages; Base.divers('reglages', R); recu++; }
     return recu;
   },
-  async active(jeton) {
-    this.garde({ jeton });
-    try {
-      let g; for (let p = 1; p <= 5 && !g; p++) { const l = await this.api('/gists?per_page=100&page=' + p); g = l.find(x => x.files['tournepage.json']); if (l.length < 100) break; }
-      if (!g) g = await this.api('/gists', { method: 'POST', body: JSON.stringify({ description: 'Sauvegarde de Tournepage (ne pas supprimer)', public: false, files: { 'tournepage.json': { content: JSON.stringify(this.paquet()) } } }) });
-      this.garde({ jeton, gist: g.id });
-    } catch (e) { this.garde(null); throw e; }
-    return this.lance();
+  nomFichier: nom => 'tournepage-profil-' + norme(nom).replace(/ /g, '-') + '.json',
+  pseudoSite: () => location.hostname.endsWith('.github.io') ? location.hostname.slice(0, -10) : '',
+  async trouve(pseudo, nom) { const F = this.nomFichier(nom); for (let p = 1; p <= 5; p++) { const l = await this.api(`/users/${encodeURIComponent(pseudo)}/gists?per_page=100&page=${p}`, {}, ''), g = l.find(x => x.files[F] && x.owner?.login?.toLowerCase() === pseudo.toLowerCase()); if (g) return g.id; if (l.length < 100) break; } return null; },
+  async scelle({ jeton, gist, cle, nom }, mdp) { const sel = Coffre.hasard(16), k = await Coffre.cleDe(mdp, sel, Coffre.tours); return JSON.stringify({ app: 'tournepage-profil', v: 1, nom, tours: Coffre.tours, sel: b64.de(sel), ...await Coffre.ferme(k, { jeton, gist, cle }) }); },
+  depose(description, pub, nom, contenu, jeton) { return this.api('/gists', { method: 'POST', body: JSON.stringify({ description, public: pub, files: { [nom]: { content: contenu } } }) }, jeton); },
+  async cree({ jeton, nom, mdp }) {
+    const pseudo = (await this.api('/user', {}, jeton)).login; if (await this.trouve(pseudo, nom)) throw erreur('existe');
+    const cle = b64.de(Coffre.hasard(32)), d = await this.depose('Données de Tournepage, chiffrées (ne pas supprimer)', false, 'tournepage.json', await this.chiffre(this.paquet(), cle), jeton), o = { jeton, gist: d.id, cle, nom };
+    const g = await this.depose('Profil Tournepage, chiffré (ne pas supprimer)', true, this.nomFichier(nom), await this.scelle(o, mdp), jeton);
+    this.garde({ ...o, pseudo, profil: g.id, dernier: Date.now() }); this.annonce('À jour');
+  },
+  async connecte({ pseudo, nom, mdp }) {
+    const id = await this.trouve(pseudo, nom); if (!id) throw erreur('introuvable');
+    const x = JSON.parse(await this.lisFichier(id, this.nomFichier(nom), '')); let o; try { o = await Coffre.ouvre(await Coffre.cleDe(mdp, b64.vers(x.sel), x.tours), x); } catch { throw erreur('mdp'); }
+    const d = await this.dechiffre(await this.lisFichier(o.gist, 'tournepage.json', o.jeton), o.cle), lointains = new Set((d.livres || []).map(b => b.id));
+    if (d.reglages) d.reglages = { ...R, ...d.reglages, maj: Math.max(d.reglages.maj || 0, (R.maj || 0) + 1) };
+    this.fusionne(d); this.sansDoubles(lointains); this.garde({ ...o, nom: x.nom || nom, pseudo, profil: id }); canal?.postMessage('maj'); window.dispatchEvent(new CustomEvent('tp-recu')); await this.lance();
+  },
+  /* Nouveau mot de passe ou nouvelle clé GitHub : seul le profil change, les données restent en place */
+  async change({ jeton, mdp }) { const o = { ...this.c, jeton: jeton || this.c.jeton }; if (jeton && (await this.api('/user', {}, jeton)).login !== o.pseudo) throw erreur('compte'); await this.api('/gists/' + o.profil, { method: 'PATCH', body: JSON.stringify({ files: { [this.nomFichier(o.nom)]: { content: await this.scelle(o, mdp) } } }) }, o.jeton); this.garde(o); await this.lance(); },
+  /* À la première connexion d'un appareil déjà rempli : un livre présent des deux côtés ne compte qu'une fois */
+  sansDoubles(lointains) {
+    const K = new Map(tous().filter(b => lointains.has(b.id)).map(b => [cleL(b), b.id]));
+    for (const b of tous()) { const id = !lointains.has(b.id) && K.get(cleL(b)); if (!id) continue; const a = L(id), avance = x => ['hors', 'envie', 'pal', 'abandon', 'encours', 'lu'].indexOf(x.statut), [x, y] = avance(b) > avance(a) ? [b, a] : [a, b];
+      enreg('livres', { ...y, ...x, id }); for (const s of seances()) if (s.livre === b.id) enreg('seances', { ...s, livre: id });
+      for (const l of [...E.listes.values()]) if (l.livres.includes(b.id)) { const N = { ...l.notes }; if (N[b.id]) { N[id] ||= N[b.id]; delete N[b.id]; } enreg('listes', { ...l, notes: N, livres: [...new Set(l.livres.map(i => i === b.id ? id : i))] }); }
+      for (const d of [...E.defis.values()]) if (d.cases?.some(c => c.livre === b.id)) enreg('defis', { ...d, cases: d.cases.map(c => c.livre === b.id ? { ...c, livre: id } : c) });
+      const ch = memo.lis('chrono'); if (ch?.livre === b.id) memo.met('chrono', { ...ch, livre: id }); ote('livres', b.id); }
   },
   async lance() {
-    if (!this.c?.gist) return; if (this.enCours) { this.encore = true; return; } this.enCours = true; this.annonce('Synchronisation…');
+    if (!this.c?.gist) return; if (this.enCours) { this.encore = true; return; } this.enCours = true; clearTimeout(this.t); const moi = this.c;
+    if (!this.dejaVu) this.annonce('Synchronisation…');
     try {
-      const g = await this.api('/gists/' + this.c.gist), f = g.files['tournepage.json']; let txt = f?.content || '{}';
-      if (f?.truncated) { const r = await fetch(f.raw_url, { cache: 'no-store' }); if (!r.ok) throw new Error('lecture'); txt = await r.text(); }
-      const d = JSON.parse(txt), recu = this.fusionne(d), P = this.paquet(), nu = x => JSON.stringify([...COLL.map(c => [...(x[c] || [])].sort((a, b) => a.id < b.id ? -1 : 1)), x.reglages || {}, Object.keys(x.suppr || {}).sort()]);
-      if (nu(P) !== nu(d)) await this.api('/gists/' + this.c.gist, { method: 'PATCH', body: JSON.stringify({ files: { 'tournepage.json': { content: JSON.stringify(P) } } }) });
-      this.garde({ ...this.c, dernier: Date.now() }); this.annonce('À jour'); if (recu) { canal?.postMessage('maj'); window.dispatchEvent(new CustomEvent('tp-recu')); }
-    } catch (e) { this.annonce(e.status === 401 || e.status === 403 ? 'Jeton GitHub refusé ou expiré' : e.status === 404 ? 'Sauvegarde introuvable sur GitHub' : navigator.onLine === false ? 'Hors ligne, reprise plus tard' : 'Synchronisation impossible pour le moment'); }
+      const d = await this.dechiffre(await this.lisFichier(moi.gist, 'tournepage.json'), moi.cle), recu = this.fusionne(d), P = this.paquet(), nu = x => JSON.stringify([...COLL.map(c => [...(x[c] || [])].sort((a, b) => a.id < b.id ? -1 : 1)), x.reglages || {}, Object.keys(x.suppr || {}).sort()]);
+      if (nu(P) !== nu(d)) { const contenu = await this.chiffre(P, moi.cle); await this.api('/gists/' + moi.gist, { method: 'PATCH', body: JSON.stringify({ files: { 'tournepage.json': { content: contenu } } }) }, moi.jeton); }
+      if (this.c) this.garde({ ...this.c, dernier: Date.now() }); this.dejaVu = true; this.refus = false; this.annonce('À jour'); purgeHors(); if (recu) { canal?.postMessage('maj'); window.dispatchEvent(new CustomEvent('tp-recu')); }
+    } catch (e) { this.dejaVu = false; this.refus = e.status === 401; this.annonce(e.status === 401 ? 'GitHub refuse la clé du profil' : e.status === 403 || e.status === 429 ? 'GitHub demande d’attendre un peu' : e.status === 404 ? 'Données du profil introuvables sur GitHub' : e.name === 'OperationError' ? 'Données illisibles : reconnecte ton profil' : navigator.onLine === false ? 'Hors ligne, reprise automatique au retour du réseau' : 'GitHub ne répond pas, nouvel essai bientôt'); }
     finally { this.enCours = false; if (this.encore) { this.encore = false; this.bientot(); } }
   },
   annonce(t) { this.etat = t; window.dispatchEvent(new CustomEvent('tp-sync')); },
-  bientot() { if (!this.c?.gist) return; clearTimeout(this.t); this.t = setTimeout(() => this.lance(), 4000); }
+  bientot() { if (!this.c?.gist) return; clearTimeout(this.t); this.t = setTimeout(() => this.lance(), 1500); }
 };
+/* Les livres retirés de toutes les listes disparaissent au bout d'un mois */
+const purgeHors = () => { const an = Date.now() - 30 * 864e5; for (const b of tous()) if (b.statut === 'hors' && (b.maj || 0) < an && !dansDesListes(b.id).length) ote('livres', b.id); };
 
 /* ---------- import et export ---------- */
 function csvLignes(s) {
