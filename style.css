@@ -79,7 +79,12 @@ button.dos{transition:transform .16s}button.dos:hover,button.dos:focus-visible{t
 .couv{position:relative;display:block;container-type:inline-size;width:100%;aspect-ratio:2/3;border:0;padding:0;border-radius:3px 8px 8px 3px;overflow:hidden;background:var(--c);color:var(--f);text-align:left}
 .couv>svg{position:absolute;inset:auto 0 0;width:100%;height:56%}.couv .t{position:absolute;inset:8% 8% auto 11%;font:400 13cqw/1.06 var(--titre);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow-wrap:anywhere;hyphens:auto}.couv .t.lg2{font-size:10cqw}
 .couv .au{position:absolute;left:0;right:0;bottom:0;padding:4% 8% 5% 11%;font:700 max(8.2cqw,9px)/1.15 var(--texte);background:var(--c)}
-.couv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;background:#fff}.couv img.ok{opacity:1}
+/* Couvertures par maison d'édition : le décor occupe toute la page, le texte est placé par couvertures.js */
+.couv.m{box-shadow:0 0 0 1.5px var(--trait)}.couv.m>svg{inset:0;height:100%}.couv.etroit{width:80%;aspect-ratio:8/15;margin-inline:auto}
+.couv.m .tx{position:absolute;display:flex;flex-direction:column;z-index:1}.couv.m .t,.couv.m .au{position:static;inset:auto;padding:0;background:none}
+.couv.m .t{line-height:1.08;hyphens:manual;overflow-wrap:break-word}.couv.m .au{font-size:max(7.4cqw,8px)}
+@container (max-width:74px){.couv.m .au,.couv.m .tx .au{display:none}}
+.choisir.dessin[aria-pressed=true]::after{content:"Choisi";top:auto;bottom:6px}
 .couv::after{content:"";position:absolute;inset:0 auto 0 0;width:4.5%;background:linear-gradient(90deg,#00000030,#0000 70%,#00000018)}
 .rayon{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(138px,27vw),1fr));gap:24px 16px}.rayon .liv{display:flex;flex-direction:column;gap:7px;font-size:15px;line-height:1.25}.liv b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.liv .doux{font-size:14px}
 @media(max-width:560px){.rayon{gap:20px 12px}.rayon .liv{font-size:14px}.liv .doux{font-size:13px}}

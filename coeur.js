@@ -172,12 +172,12 @@ const Synchro = {
     const r = await fetch('https://api.github.com' + chemin, { ...o, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + this.c.jeton, ...(o.body ? { 'Content-Type': 'application/json' } : {}) } });
     if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), { status: r.status }); return r.json();
   },
-  paquet() { return { app: 'tournepage', version: 1, date: new Date().toISOString(), livres: livres().map(({ photo, ...b }) => b), seances: seances(), listes: [...E.listes.values()], defis: [...E.defis.values()], reglages: R, suppr: SUPPR }; },
+  paquet() { return { app: 'tournepage', version: 1, date: new Date().toISOString(), livres: livres(), seances: seances(), listes: [...E.listes.values()], defis: [...E.defis.values()], reglages: R, suppr: SUPPR }; },
   fusionne(d) { // pour chaque fiche, la version la plus récente l'emporte
     let recu = 0; const S = { ...SUPPR }; for (const [id, t] of Object.entries(d.suppr || {})) S[id] = Math.max(S[id] || 0, +t || 0);
     for (const c of COLL) for (const o of Array.isArray(d[c]) ? d[c] : []) {
       if (!o || typeof o !== 'object' || !/^[\w-]{1,60}$/.test(o.id || '') || (S[o.id] || 0) >= (o.maj || 0)) continue;
-      const a = E[c].get(o.id); if (!a || (o.maj || 0) > (a.maj || 0)) { const n = a?.photo ? { ...o, photo: a.photo } : o; E[c].set(o.id, n); Base.met(c, n); recu++; }
+      const a = E[c].get(o.id); if (!a || (o.maj || 0) > (a.maj || 0)) { E[c].set(o.id, o); Base.met(c, o); recu++; }
     }
     for (const [id, t] of Object.entries(S)) for (const c of COLL) { const o = E[c].get(id); if (o && (o.maj || 0) <= t) { E[c].delete(id); Base.ote(c, id); recu++; } }
     const an = Date.now() - 400 * 864e5; SUPPR = Object.fromEntries(Object.entries(S).filter(([id, t]) => t > an && !COLL.some(c => E[c].has(id)))); Base.divers('suppr', SUPPR);
@@ -231,7 +231,7 @@ function lisCsv(txt) {
 function lisGrignote(j) {
   const G = { 'roman': 'roman', 'classique': 'classique', 'polar thriller': 'polar', 'science fiction': 'sf', 'fantasy': 'fantasy', 'bd manga': 'bd', 'jeunesse': 'jeunesse', 'romance': 'romance', 'histoire': 'histoire', 'theatre': 'theatre', 'poesie': 'poesie', 'essai documentaire': 'essai', 'biographie': 'bio', 'developpement personnel': 'psycho', 'loisirs pratique': 'pratique', 'autre': 'autre' };
   const st = { cours: 'encours', pal: 'pal', lu: 'lu', envie: 'envie', abandon: 'abandon' }, maj = Date.now(), d = { app: 'tournepage', livres: [], seances: [], listes: [], defis: [] };
-  for (const [id, b] of j.books || []) d.livres.push({ id, maj, titre: b.t, auteurs: b.a ? [b.a] : [], editeur: b.e, annee: b.y, isbn: b.i, pages: b.p, genre: G[norme(b.g)] || '', statut: st[b.st] || 'pal', debut: b.d1, fin: b.d2, note: b.r, coeur: b.fav || undefined, avis: b.n, citations: b.q, etiquettes: b.tags, page: b.pg, provenance: { boite: 'boite', librairie: 'librairie', occasion: 'occasion', mediatheque: 'mediatheque', cadeau: 'cadeau', pret: 'pret' }[b.src], format: { poche: 'poche', grand: 'grand', bd: 'album', liseuse: 'liseuse', audio: 'audio' }[b.fmt], prix: b.prix, preteA: b.pret, rendre: b.ret, resume: b.rs, ajout: b.add, photo: b.cov });
+  for (const [id, b] of j.books || []) d.livres.push({ id, maj, titre: b.t, auteurs: b.a ? [b.a] : [], editeur: b.e, annee: b.y, isbn: b.i, pages: b.p, genre: G[norme(b.g)] || '', statut: st[b.st] || 'pal', debut: b.d1, fin: b.d2, note: b.r, coeur: b.fav || undefined, avis: b.n, citations: b.q, etiquettes: b.tags, page: b.pg, provenance: { boite: 'boite', librairie: 'librairie', occasion: 'occasion', mediatheque: 'mediatheque', cadeau: 'cadeau', pret: 'pret' }[b.src], format: { poche: 'poche', grand: 'grand', bd: 'album', liseuse: 'liseuse', audio: 'audio' }[b.fmt], prix: b.prix, preteA: b.pret, rendre: b.ret, resume: b.rs, ajout: b.add });
   for (const [id, l] of j.lists || []) d.listes.push({ id, maj, nom: l.n, description: l.d, couleur: l.c || 0, livres: l.ids || [] });
   for (const [, m] of j.journal || []) for (const [id, e] of Object.entries(m.e || {})) if (e) d.seances.push({ id, maj, livre: e.b, date: e.d, pages: e.p, minutes: e.m });
   for (const [id, x] of j.defis || []) d.defis.push({ id, maj, nom: x.n, type: x.type, cible: x.target, debut: x.d1, fin: x.d2, genre: G[norme(x.g)] || '', cases: x.cells?.map(c => ({ theme: c.t, livre: c.b })) });

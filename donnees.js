@@ -384,6 +384,10 @@ Les Habitantes|Pauline Peyrade|2026|roman|France|m|xg
 Je voulais vivre|Adélaïde de Clermont-Tonnerre|2025|histo|France|l|eg
 Madelaine avant l’aube|Sandrine Collette|2024|roman|France|m|mg
 Et toujours les Forêts|Sandrine Collette|2020|sf|France|m|fmg
+Les Onze|Pierre Michon|2009|histo|France|c|ax
+Rosa candida|Auður Ava Ólafsdóttir|2007|roman|Islande|m|mlg
+Là où les tigres sont chez eux|Jean-Marie Blas de Roblès|2008|roman|France|l|ex
+Histoire du fils|Marie-Hélène Lafon|2020|roman|France|c|mg
 `.trim().split('\n').map(l => {
   const [t, a, an, g, pays, lg, tags] = l.split('|');
   return { titre: t, auteur: a, annee: +an, genre: g, pays, longueur: lg, tags };
@@ -437,3 +441,27 @@ const IDEES_LISTES = ['À emporter en vacances', 'Classiques à rattraper', 'Pri
 
 /* Ouvrages très connus, proposés au démarrage pour apprendre tes goûts */
 const DEMARRAGE = ['L’Étranger', 'Le Petit Prince', 'Harry Potter à l’école des sorciers', 'La Vérité sur l’affaire Harry Quebert', 'Persepolis', 'Germinal', 'Stupeur et tremblements', 'Au revoir là-haut', 'Sapiens', 'Changer l’eau des fleurs', '1984', 'L’Écume des jours', 'La Femme de ménage', 'Orgueil et Préjugés', 'Astérix et Cléopâtre', 'La Horde du Contrevent', 'Le Comte de Monte-Cristo', 'Dune', 'Petit pays', 'One Piece, tome 1', 'Nymphéas noirs', 'Les Fiancés de l’hiver', 'L’Anomalie', 'La Place', 'Le Crime de l’Orient-Express', 'Shining', 'L’Arabe du futur, tome 1', 'Antigone', 'Là où chantent les écrevisses', 'Le Seigneur des anneaux : La Communauté de l’anneau', 'L’Amie prodigieuse', 'Cyrano de Bergerac', 'Sorcières', 'Ensemble, c’est tout', 'Le Joueur d’échecs', 'Les Fourmis'];
+
+/* Maison d'édition de l'édition d'origine en français, pour dessiner la couverture des conseils */
+const EDITEURS = Object.fromEntries(`
+gallimard|L’Étranger|La Peste|Le Petit Prince|Vol de nuit|Le Deuxième Sexe|Mémoires d’une jeune fille rangée|Un barrage contre le Pacifique|La Promesse de l’aube|Zazie dans le métro|Les Fleurs bleues|La Place|Les Années|L’Événement|L’Élégance du hérisson|L’Anomalie|Houris|Chanson douce|Le Pays des autres|Charlotte|La Délicatesse|Tropique de la violence|La Nuit au cœur|Rhinocéros|Huis clos|La Mort est mon métier|L’Œuvre au noir|Comme un roman|Au bonheur des ogres|Chagrin d’école|Dans les forêts de Sibérie|La Panthère des neiges|1984|Le Vieil Homme et la Mer|Des souris et des hommes|Les Raisins de la colère|Le Procès|La Métamorphose|L’Insoutenable Légèreté de l’être|L’Amie prodigieuse|Americanah|L’Autre Moitié du soleil|Le Palais
+grasset|Petit pays|Jacaranda|Vernon Subutex, tome 1|King Kong théorie|Cher connard|HHhH|La Septième Fonction du langage|Civilizations|99 francs|Vivre avec nos morts|Les Identités meurtrières|Je voulais vivre|Le Diable au corps|L’Amour aux temps du choléra|Le Nom de la rose|L’Ombre du vent
+seuil|Cent ans de solitude|Le Grand Cahier|En finir avec Eddy Bellegueule|Le Baron perché|Si par une nuit d’hiver un voyageur|Nedjma|Le Poète
+minuit|L’Amant|Moderato cantabile|En attendant Godot|La Maison vide|Les Habitantes
+actessud|Leurs enfants après eux|Meursault, contre-enquête|Millénium : Les hommes qui n’aimaient pas les femmes|Incendies|Le Mur invisible|Le Problème à trois corps
+flammarion|La Carte et le Territoire|L’Inconnue du quai de Javel|Vivre vite|Le Blé en herbe
+albinmichel|Au revoir là-haut|Alex|Stupeur et tremblements|Hygiène de l’assassin|Métaphysique des tubes|Oscar et la dame rose|La Part de l’autre|Changer l’eau des fleurs|Les Oubliés du dimanche|Trois|Les Fourmis|Sapiens|Ça|Misery|22/11/63|Les Rivières pourpres|Le Silence des agneaux|Toute la lumière que nous ne pouvons voir
+stock|Les Âmes grises|La Petite Fille de Monsieur Linh|Mrs Dalloway|Vingt-quatre heures de la vie d’une femme|Lettre d’une inconnue|Les Piliers de la terre
+laffont|La Servante écarlate|Dune|Hypérion|Le Maître et Marguerite|L’Attrape-cœurs|La Main gauche de la nuit|Les Dépossédés|Et si c’était vrai…|Où es-tu ?
+pol|Kolkhoze|L’Adversaire|D’autres vies que la mienne|Triste tigre
+fayard|Retour à Reims|Le Chien jaune|La Tête d’un homme
+calmannlevy|Le Journal d’Anne Frank|Robe de marié
+denoel|Voyage au bout de la nuit|Ravage|Chroniques martiennes|Fahrenheit 451|Une chambre à soi|Le Guide du voyageur galactique
+lattes|Rien ne s’oppose à la nuit|D’après une histoire vraie|Madelaine avant l’aube|Et toujours les Forêts|Les Croisades vues par les Arabes|Léon l’Africain|Un sac de billes
+verdier|Les Onze
+zulma|Rosa candida|Là où les tigres sont chez eux
+mercure|La Vie devant soi
+bourgois|Le Seigneur des anneaux : La Communauté de l’anneau|Le Hobbit|Beloved
+buchet|Histoire du fils
+olivier|La Route|Normal People|Conversations entre amis
+`.trim().split('\n').map(l => { const [k, ...t] = l.split('|'); return [k, t]; }));

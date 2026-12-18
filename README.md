@@ -37,16 +37,17 @@ Le jeton reste dans ton navigateur. Ne le mets jamais dans les fichiers du dép�
 ## 4. D'où viennent les livres
 
 - **Catalogue général de la BnF** : source principale, mise à jour chaque semaine.
-- **Open Library** et **Inventaire.io** : compléments et couvertures.
+- **Open Library** et **Inventaire.io** : compléments.
 - **Google Books** (facultatif) : pratique pour les livres sortis ces dernières semaines. Crée une clé gratuite dans la [console Google Cloud](https://console.cloud.google.com/apis/library/books.googleapis.com) (active « Books API », puis **Identifiants**, **Créer une clé API**). Limite-la à l'API Books et à l'adresse de ton site, puis colle-la dans **Réglages**.
 
 ## 5. Personnaliser
 
 - `donnees.js` : les livres utilisés pour les conseils, les prix littéraires, les repères de la pile, les thèmes du bingo. Une ligne par élément.
+- `couvertures.js` : le dessin de chaque maison d'édition (papier, cadre, couleurs et place du texte, décor). Ce sont des clins d'œil simplifiés, sans logo. Une maison de plus = un bloc de plus.
 - `style.css` : les couleurs sont tout en haut.
 
 Après une modification, envoie le fichier changé sur GitHub de la même façon (**Add file**, **Upload files**). L'application se met à jour à l'ouverture suivante.
 
 ## Crédits
 
-Notices et couvertures : Bibliothèque nationale de France, Open Library, Inventaire.io. Polices : Caprasimo et Onest (licence OFL). Lecture des codes-barres : ZXing (licence Apache 2.0).
+Notices : Bibliothèque nationale de France, Open Library, Inventaire.io. Polices : Caprasimo et Onest (licence OFL). Lecture des codes-barres : ZXing (licence Apache 2.0).
