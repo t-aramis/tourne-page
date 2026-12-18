@@ -54,7 +54,6 @@ Fais quand même une sauvegarde de temps en temps : **Réglages**, puis **Sauveg
 ## 5. Personnaliser
 
 - `donnees.js` : les livres utilisés pour les conseils, les prix littéraires, les repères de la pile. Une ligne par élément.
-- `univers.js` : les visuels des sagas, des auteurs et des genres très typés (Harry Potter, Stephen King, Jules Verne, manga…). Ce sont des scènes originales. Un univers de plus = un bloc de plus.
 - `themes.js` : les thèmes des grilles de bingo et les livres suggérés pour chacun. Une ligne par thème.
 - `couvertures.js` : le dessin de chaque maison d'édition et de chaque collection de poche (papier, cadre, couleurs et place du texte, décor). Ce sont des clins d'œil simplifiés, sans logo. Une maison de plus = un bloc de plus.
 - `style.css` : les couleurs sont tout en haut.
@@ -63,4 +62,4 @@ Après une modification, envoie le fichier changé sur GitHub de la même façon
 
 ## Crédits
 
-Notices : Bibliothèque nationale de France, Open Library, Inventaire.io. Polices : Caprasimo, Onest, GFS Didot, Cinzel et Anton (licence OFL). Lecture des codes-barres : ZXing (licence Apache 2.0).
+Notices : Bibliothèque nationale de France, Open Library, Inventaire.io. Polices : Caprasimo et Onest (licence OFL). Lecture des codes-barres : ZXing (licence Apache 2.0).
