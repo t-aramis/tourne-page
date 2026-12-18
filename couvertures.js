@@ -32,7 +32,7 @@ const MAISONS = {
   grasset: { nom: 'Grasset', re: /\bgrasset\b/, fond: PALE, titre: VERT, auteur: BRUN, texte: { haut: 22, gauche: 12, droite: 11, al: 'right' }, dos: [PALE, VERT, BRUN], decor: () => `<path d="M62 134h27" stroke="${BRUN}" stroke-width="1.6"/>` },
   seuil: { nom: 'Seuil', re: /\bseuil\b/, fond: BLANC, titre: NUIT, auteur: ROUGE, texte: centre(26, { gauche: 14, droite: 14 }), dos: [ROUGE, BLANC, BLANC], decor: () => filet(5, ROUGE, 6) },
   minuit: { nom: 'Éditions de Minuit', re: /\bminuit\b/, fond: BLANC, titre: KLEIN, auteur: NUIT, texte: centre(19), ecart: 22, dos: [KLEIN, BLANC, BLANC], decor: () => filet(5, KLEIN, 1.2) },
-  actessud: { nom: 'Actes Sud', re: /\bactes sud\b/, etroit: true, fond: DRAGEE, titre: NUIT, auteur: ROUGE, texte: centre(11, { gauche: 8, droite: 8, max: 54 }), dos: ['#FF9EC4', NUIT, ROUGE], decor: h => image(h, 9, 66, 82, 74) },
+  actessud: { nom: 'Actes Sud', re: /\bactes sud\b/, fond: DRAGEE, titre: NUIT, auteur: ROUGE, texte: centre(10, { gauche: 8, droite: 8, max: 45 }), dos: ['#FF9EC4', NUIT, ROUGE], decor: h => image(h, 9, 60, 82, 81) },
   flammarion: { nom: 'Flammarion', re: /\bflammarion\b/, fond: BLANC, titre: ROUGE, auteur: NUIT, texte: { haut: 16, gauche: 11, droite: 8, al: 'left' }, dos: [BLANC, ROUGE, ROUGE], decor: () => `<path d="M11 130h78" stroke="${ROUGE}" stroke-width="1.4"/><path d="M11 10h14" stroke="${NUIT}" stroke-width="2.4"/>` },
   albinmichel: { nom: 'Albin Michel', re: /\balbin michel\b/, fond: BLANC, titre: NUIT, auteur: ROUGE, texte: centre(26, { gauche: 14, droite: 14 }), dos: [BLANC, NUIT, ROUGE], decor: () => filet(8, ROUGE, .9) + [[8, 8], [92, 8], [8, 142], [92, 142]].map(([x, y]) => `<rect x="${x - 3}" y="${y - 3}" width="6" height="6" fill="${NUIT}"/>`).join('') },
   stock: { nom: 'Stock', re: /\bstock\b/, fond: NUIT, titre: CIEL, auteur: BLANC, texte: { haut: 24, gauche: 12, droite: 11, al: 'right' }, dos: [NUIT, CIEL, CIEL], decor: () => '' },
@@ -84,22 +84,37 @@ const POCHES = {
 };
 const COLLECTIONS = { ...POCHES, ...MAISONS };
 const habille = (m, b) => m.variante ? { ...m, ...m.variante(hache(norme(b.titre) + 'm'), b) } : m;
+/* Largeur de chaque lettre dans les quatre polices de titre (en 1/80 de corps), pour que les titres des sagas tiennent dans la place prévue */
+const CHASSE = {"titre": "7<FSSdi5KKSS;:;ISSSSSSSSSS;;KSKJce\\]cZXccDUeVjeaZaaW[ecvcaZKIKKKKPVMWMEQY@A^@pYSXWNIHYUrSULKKKX;", "didot": "?;EMLk_4AACU5B::QJPPOQRIPP:<RWRGb_\\T_[W[`A<aWl^\\S]XLX_]t_ZX?R?KJ=KOFSH=MS:6Q:iSNRPDD=SMbLNHK4KU?", "cinzel": "79@QP^d3EEBI5A5EWBTPUOUOSU55JIIHr\\YaeVSfhBB`TohiWj_QXe]q][XDEDOKNWSZ_PN]_?>YOhaaR`XLS[ViWVTA8AK7", "anton": "65EOHxM4::G?6<5CK=KKKKKKKK67=<=JhJIIJDCJK5HIC_KJIJIHCII\\JGD<C<I@<JKJKJ9KK68J7`KKKK?I;KH[HHB>4>J6"};
+const large = (mot, P = CHASSE.titre) => [...mot.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, '\x7f').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/\u00a0/g, ' ')].reduce((s, x) => { const k = x.charCodeAt(0) - 32; return s + (P.charCodeAt(k >= 0 && k < 96 ? k : 78) - 35) / 80; }, 0);
+const CORPS = { didot: [15, 1.1], cinzel: [13, 1.12], anton: [17, 1.24] }; // taille maximale et interligne
+const corpsTitre = (titre, l, place, police) => {
+  const P = CHASSE[police] || CHASSE.titre, [max, li] = CORPS[police] || [13.5, 1.1];
+  const M = String(titre || '').split(/ |(?<=-)/).map(w => [large(w, P) * 1.03, /-$/.test(w) ? 0 : large(' ', P)]); let c = Math.min(max, l / Math.max(.3, ...M.map(w => w[0])));
+  const lignes = () => { let k = 1, x = 0; for (const [w, e] of M) { if (x && (x + w) * c > l) { k++; x = 0; } x += w + e; } return k; };
+  while (c > 4.5 && lignes() * c * li > place) c -= .3; return Math.floor(c * 10) / 10;
+};
 /* Dessin complet : papier, décor, texte (auteur puis titre, comme sur la plupart des couvertures françaises) */
 function couvMaison(m, b, at, tag, h) {
+  b = { ...b, titre: String(b.titre || '').replace(/ (?=[:;!?»])/g, '\u00a0') }; // pas de ligne qui commence par « : »
   m = habille(m, b);
   const t = m.texte, l = 100 - t.gauche - t.droite, n = (b.titre || '').length, mot = Math.max(1, ...String(b.titre).split(/[\s-]+/).map(x => x.length));
   // Corps du titre : le plus grand qui tienne dans la place prévue
-  const place = (t.h || t.max || 88) - (m.ecart || 5) - (b.auteurs?.[0]?.length > 18 ? 19 : 10) - (m.trait ? 18 : 0); let corps = Math.min(m.corps || 15, l / mot / .72);
+  const place = (t.h || t.max || 88) - (m.ecart || 5) - (b.auteurs?.[0]?.length > (m.mesure ? 16 : 18) ? 19 : 10) - (m.trait ? 18 : 0); let corps = Math.min(m.corps || 15, l / mot / .72);
   while (corps > 4.5 && Math.ceil(n * 1.12 * corps * .57 / l) * corps * (m.ligne || 1.08) > Math.min(place, m.corps ? place : n > 24 ? 46 : 34)) corps -= .3;
-  corps = corps.toFixed(1);
-  const T = `<span class="t" style="font-size:${corps}cqw;color:${m.titre}${m.sans ? ';font-family:var(--texte);font-weight:700' : ''}${m.ligne ? ';padding-bottom:.18em;line-height:' + m.ligne : ''}">${esc(b.titre)}</span>`, A = `<span class="au" style="color:${m.auteur}${m.trait ? `;padding-bottom:3cqw;border-bottom:1.4cqw solid ${m.trait}` : ''}">${esc(b.auteurs?.[0] || '')}</span>`;
-  return `<${tag} class="couv m${m.etroit ? ' etroit' : ''}" lang="fr" style="--c:${m.fond};--f:${m.titre}" ${at}><svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">${m.decor(h, b, m)}</svg><span class="tx" style="top:${t.haut}cqw;left:${t.gauche}cqw;right:${t.droite}cqw;text-align:${t.al};gap:${m.ecart || 5}cqw${t.h ? `;height:${t.h}cqw;justify-content:center` : ''}">${m.inverse ? T + A : A + T}</span></${tag}>`;
+  corps = m.mesure ? corpsTitre(b.titre, l, place, m.police) : corps.toFixed(1);
+  const T = `<span class="t" style="font-size:${corps}cqw;color:${m.titre}${m.sans ? ';font-family:var(--texte);font-weight:700' : m.police ? `;font-family:${m.police},var(--titre);line-height:${CORPS[m.police][1]}${m.police === 'didot' ? ';-webkit-text-stroke:.022em' : ''}` : ''}${m.mesure ? ';text-wrap:balance' : ''}${m.ligne ? ';padding-bottom:.18em;line-height:' + m.ligne : ''}">${esc(b.titre)}</span>`, A = `<span class="au" style="color:${m.auteur}${m.trait ? `;padding-bottom:3cqw;border-bottom:1.4cqw solid ${m.trait}` : ''}">${esc(b.auteurs?.[0] || '')}</span>`;
+  return `<${tag} class="couv m" lang="fr" style="--c:${m.fond};--f:${m.titre}" ${at}><svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">${m.decor(h, b, m)}</svg><span class="tx" style="top:${t.haut}cqw;left:${t.gauche}cqw;right:${t.droite}cqw;text-align:${t.al};gap:${m.ecart || 5}cqw${t.h ? `;height:${t.h}cqw;justify-content:center` : ''}">${m.inverse ? T + A : A + T}</span></${tag}>`;
 }
 /* Autres collections sans dessin attitré : couverture libre */
 const HORS = /\bgarnier\b|\bchamps\b|\bpoche\b|\bjeunesse\b|\bjunior\b|\bbouquins\b|\bbd\b|bande dessinee|\bfrance loisirs\b|grand livre du mois/;
 const PAR_TITRE = new Map(Object.entries(EDITEURS).flatMap(([k, t]) => t.map(x => [x, k])));
+/* Choisi à la main ('libre' = motif libre, 'edition' = ignorer la saga), sinon la saga, sinon l'édition */
 function maisonDe(b) {
-  if (b.dessin) return COLLECTIONS[b.dessin] || null;            // choisi à la main ('libre' = couverture libre)
+  if (b.dessin === 'libre') return null;
+  return COLLECTIONS[b.dessin] || b.dessin !== 'edition' && SAGAS[sagaDe(b)] || editionDe(b);
+}
+function editionDe(b) {
   if (b.genre === 'bd' || b.genre === 'manga') return null;
   const e = Sources.norme(b.editeur), c = e + ' ' + Sources.norme(b.collection);
   if (!e) { // éditeur inconnu : celui de l'édition d'origine, si le livre fait partie de la sélection
