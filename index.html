@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tournepage, mon carnet de lecture</title>
+<meta name="description" content="Bibliothèque, listes, challenge, statistiques et conseils de lecture.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2A2BE0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tournepage">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="preload" href="polices/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('tp.theme')||'auto';document.documentElement.dataset.theme=t==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'sombre':'clair'):t}catch(e){}</script>
+</head>
+<body>
+<a class="saut" href="#vue">Aller au contenu</a>
+<header id="rail">
+  <a class="logo" href="#accueil" aria-label="Tournepage, accueil"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="33" width="40" height="10" rx="2" fill="#FFC814"/><rect x="9" y="21" width="33" height="10" rx="2" fill="#FF9EC4"/><rect x="5" y="9" width="30" height="10" rx="2" fill="#fff"/><path d="M12 9v10M36 21v10M11 33v10" stroke="#2A2BE0" stroke-width="3"/></svg><span>Tournepage</span></a>
+  <nav id="nav" aria-label="Rubriques"></nav>
+  <button class="bt jaune ajout" data-a="ajouter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter un livre</button>
+  <button class="rond" data-a="feuille" data-v="reglages" aria-label="Réglages, sauvegarde et synchronisation"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Réglages</span></button>
+</header>
+<main id="vue" tabindex="-1"><h1 style="padding:40px">On ouvre ta bibliothèque…</h1></main>
+<button id="plus" data-a="ajouter" aria-label="Ajouter un livre"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<div id="chrono" hidden></div>
+<dialog id="feuille" aria-label="Fenêtre"><div id="corps"></div></dialog>
+<div id="bulle" role="tooltip" hidden></div>
+<noscript><p style="padding:24px">Tournepage a besoin de JavaScript pour fonctionner.</p></noscript>
+<script src="donnees.js"></script>
+<script src="sources.js"></script>
+<script src="coeur.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
