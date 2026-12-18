@@ -432,10 +432,6 @@ const REPERES = [
   [204, 'une porte'], [250, 'un plafond'], [400, 'un abribus et demi']
 ];
 
-const THEMES_BINGO = ['Un prix Goncourt', 'Un classique du XIXe siècle', 'Une BD ou un roman graphique', 'Moins de 150 pages', 'Plus de 500 pages',
-  'Une autrice francophone', 'Emprunté à la médiathèque', 'Trouvé en boîte à livres', 'Une langue que tu lis peu', 'Un premier roman', 'Conseillé par ton libraire',
-  'Une pièce de théâtre', 'Un recueil de nouvelles', 'Un polar français', 'Oublié dans ta pile', 'Offert par un proche', 'Adapté au cinéma',
-  'Un genre que tu évites', 'Un essai ou un documentaire', 'Paru cette année', 'Une couleur dans le titre', 'De la poésie', 'Une relecture', 'Une ville dans le titre', 'Un auteur d’Afrique', 'Un auteur d’Asie', 'Publié avant ta naissance'];
 
 const IDEES_LISTES = ['À emporter en vacances', 'Classiques à rattraper', 'Prix littéraires', 'Idées cadeaux', 'Club de lecture', 'À emprunter à la médiathèque', 'Séries à finir'];
 

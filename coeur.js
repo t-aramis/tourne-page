@@ -56,7 +56,7 @@ function enreg(c, o) { o = { ...o, id: o.id || uid(), maj: Date.now() }; for (co
 function ote(c, id) { const o = E[c].get(id); E[c].delete(id); SUPPR[id] = Date.now(); Base.ote(c, id); Base.divers('suppr', SUPPR); signale(); return o; }
 const regle = ch => { R = { ...R, ...ch, maj: Date.now() }; Base.divers('reglages', R); signale(); };
 /* Un livre de statut « hors » figure seulement dans des listes : il ne compte ni dans la bibliothèque, ni dans la pile à lire, les challenges ou les statistiques */
-const majLivre = (id, ch) => { const a = E.livres.get(id); return enreg('livres', { ...a, ...(a?.statut === 'hors' && ch.statut && ch.statut !== 'hors' ? { ajout: iso() } : {}), ...ch }); };
+const majLivre = (id, ch) => { const a = E.livres.get(id); if (ch.statut === 'lu') setTimeout(() => posePrevus(id)); return enreg('livres', { ...a, ...(a?.statut === 'hors' && ch.statut && ch.statut !== 'hors' ? { ajout: iso() } : {}), ...ch }); };
 const tous = () => [...E.livres.values()], livres = () => tous().filter(b => b.statut !== 'hors'), L = id => E.livres.get(id), seances = () => [...E.seances.values()];
 const pref = () => ({ but: 20, unite: 'pages', ...R });
 const auteur = b => (b.auteurs || []).join(', ');
@@ -87,11 +87,16 @@ const repere = cm => [...REPERES].reverse().find(r => r[0] <= cm);
 
 const estBD = b => b.genre === 'bd' || b.genre === 'manga';
 const defis = () => [...E.defis.values()].sort((a, b) => a.fin < b.fin ? -1 : 1);
-const LIGNES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+/* Grilles carrées : lignes, colonnes et diagonales. Au-delà de 25 cases, c'est un catalogue, sans lignes */
+const coteDe = d => { const n = Math.sqrt(d.cases.length); return n % 1 || n > 5 ? 0 : n; };
+const lignesDe = d => { const n = coteDe(d), N = [...Array(n).keys()]; return n ? [...N.map(i => N.map(j => i * n + j)), ...N.map(i => N.map(j => j * n + i)), N.map(i => i * n + i), N.map(i => i * n + n - 1 - i)] : []; };
+const bingos = () => [...E.defis.values()].filter(d => d.type === 'bingo');
+const prevuDans = id => bingos().some(d => d.cases.some(c => c.prevu === id));
+const garde = id => dansDesListes(id).length > 0 || prevuDans(id);
 function avance(d) {
   const t = iso(), lu = lectures(d.debut, d.fin).filter(l => (!d.genre || l.b.genre === d.genre) && !(d.sansBD && estBD(l.b)));
   const [u, us] = { livres: ['livre', 'livres'], pages: ['page', 'pages'], minutes: ['minute', 'minutes'], bingo: ['case', 'cases'] }[d.type];
-  const encours = t >= d.debut && t <= d.fin, cible = d.type === 'bingo' ? 9 : d.cible;
+  const encours = t >= d.debut && t <= d.fin, cible = d.type === 'bingo' ? d.cases.length : d.cible;
   let n = lu.length;
   if (d.type === 'pages') n = somme(lu, l => l.b.pages) + (encours ? somme(livres().filter(b => b.statut === 'encours' && (!d.genre || b.genre === d.genre) && !(d.sansBD && estBD(b))), b => b.page) : 0);
   if (d.type === 'minutes') n = somme(seances().filter(s => s.date >= d.debut && s.date <= d.fin), s => s.minutes);
@@ -165,6 +170,41 @@ function conseils({ envies = [], longueur = '', genre = '', audace = 0, n = 8 } 
   for (const x of C) { if (out.length >= n) break; if (!out.includes(x)) out.push(x); }
   return { liste: out, total: C.length, profil: p };
 }
+/* ---------- thèmes de bingo : tirage et suggestions ---------- */
+/* Les thèmes jamais vus passent d'abord, puis les plus anciens, en alternant les familles */
+function tireThemes(n, sauf = []) {
+  const vus = [...(R.themes || []), ...bingos().flatMap(d => d.cases.map(x => x.theme))], rang = new Map(vus.map((t, i) => [t, i + 1])), pris = new Set(sauf), F = {};
+  for (const t of THEMES) if (!pris.has(t.theme)) (F[t.famille] ??= []).push([rang.get(t.theme) || 0, Math.random(), t.theme]);
+  for (const k in F) F[k].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const out = []; while (out.length < n && Object.values(F).some(x => x.length)) for (const k of Object.keys(F).map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1])) if (out.length < n && F[k].length) out.push(F[k].shift()[2]);
+  return out;
+}
+const retientThemes = T => regle({ themes: [...(R.themes || []).filter(t => !T.includes(t)), ...T].slice(-400) });
+const motsDe = s => ' ' + norme(s) + ' ';
+const dePrix = p => ({ titre: p.titre, auteur: p.auteur, annee: p.annee, genre: 'roman', pays: '', longueur: '', tags: '', editeur: p.editeur });
+const PLUS = new Map(THEMES.flatMap(t => t.titres).filter(x => x.includes('~')).map(x => { const [titre, auteur] = x.split('~'); return [x, { titre, auteur, annee: 0, genre: '', pays: '', longueur: '', tags: '' }]; }));
+/* Le livre répond-il au thème ? x : { titre, auteur, annee, genre, pays, longueur, tags } ; k : sa clé */
+function repond(t, x, k, p) {
+  if (!t) return false; if (t.titres.some(y => y.includes('~') ? k === cleX(PLUS.get(y)) : k === cleTitre(y))) return true;
+  const C = Object.entries(t.criteres); if (!C.length) return false; const y = new Date().getFullYear(), T = motsDe(x.titre), noms = nomsAuteurs(x.auteur || []);
+  return C.every(([q, v]) => ({
+    g: () => v.includes(x.genre), p: () => v.includes(x.pays), np: () => !!x.pays && !v.includes(x.pays), l: () => v.includes(x.longueur), t: () => v.some(z => (x.tags || '').includes(z)),
+    a: () => { const [, d, f] = v[0].replace('Z', y - 1).replaceAll('Y', y).match(/^(-?\d+)-(\d+)$/); return !!x.annee && x.annee >= +d && x.annee <= +f; },
+    r: () => v.some(z => T.includes(motsDe(z))), au: () => v.some(z => motsDe(x.auteur).includes(motsDe(z))), n: () => noms.length > 0 && !noms.some(z => z in p.auteur), e: () => !!x.genre && !p.vus[x.genre], aime: () => p.aimes.some(b => nomsAuteurs(b.auteurs || []).some(z => noms.includes(z))),
+    ini: () => !!R.prenom && norme(x.titre)[0] === norme(R.prenom)[0], mots: () => { const n = norme(x.titre).split(' ').length; return +v[0] === 1 ? n === 1 : n >= +v[0]; }, prix: () => PRIX.some(z => z.titre === x.titre), pile: () => x.statut === 'pal', relu: () => x.statut === 'lu' && (x.note >= 4 || x.coeur), tout: () => true
+  })[q]());
+}
+const cleX = x => x.cle ??= cleL({ titre: x.titre, genre: x.genre, auteurs: x.auteur.split(/, | et /) }), TITRES = new Map(SELECTION.map(x => [x.titre, x])), cleTitre = t => TITRES.has(t) && cleX(TITRES.get(t));
+const enFiche = b => { const x = connu(b) || {}; return { titre: b.titre, auteur: auteur(b), auteurs: b.auteurs, annee: anneeO(b), genre: b.genre || x.genre || '', pays: x.pays || '', longueur: taille(b.pages) || x.longueur || '', tags: x.tags || '', statut: b.statut, note: b.note, coeur: b.coeur }; };
+/* Idées pour un thème : d'abord tes propres livres à lire, puis les autres, classés selon tes goûts */
+function idees(theme, { sauf = new Set } = {}) {
+  const t = THEME.get(theme), p = profil(), O = [], relu = t?.criteres.relu, refus = new Set(R.refus || []), vus = new Set;
+  for (const b of tous()) { const k = cleL(b); vus.add(k); if (sauf.has(k) || !(relu ? b.statut === 'lu' : ['pal', 'envie', 'hors'].includes(b.statut))) continue; const x = enFiche(b); if (t && repond(t, x, k, p)) O.push({ b, k, x, s: evalue(x, p).s + (b.statut === 'hors' ? 1 : 2.5) }); }
+  if (t && !relu && !t.criteres.pile) for (const x of [...SELECTION, ...PRIX.filter(z => !TITRES.has(z.titre)).map(dePrix), ...t.titres.filter(z => z.includes('~')).map(z => PLUS.get(z))]) { const k = cleX(x); if (vus.has(k) || sauf.has(k) || refus.has(k)) continue; if (repond(t, x, k, p)) { vus.add(k); O.push({ k, x, s: evalue(x, p).s + (t.titres.length && x.annee ? .4 : 0) }); } }
+  O.sort((a, b) => b.s - a.s); const A = new Set, un = [], deux = []; for (const o of O) { const n = nomsAuteurs(o.x.auteur)[0]; (A.has(n) ? deux : un).push(o); A.add(n); } return [...un, ...deux];
+}
+/* Un livre prévu prend sa place dans la grille dès qu'il est lu pendant la période */
+function posePrevus(id) { const b = L(id); if (b?.statut !== 'lu') return; for (const d of bingos()) { const i = d.cases.findIndex(x => x.prevu === id && !x.livre); if (i < 0 || d.cases.some(x => x.livre === id) || (b.fin ? b.fin < d.debut || b.fin > d.fin : iso() < d.debut)) continue; enreg('defis', { ...d, cases: d.cases.map((x, j) => j === i ? { theme: x.theme, livre: id } : x) }); window.dispatchEvent(new CustomEvent('tp-case', { detail: { theme: d.cases[i].theme } })); } }
 function classePal() { const p = profil(); return livres().filter(b => b.statut === 'pal').map(b => { const c = connu(b) || {}; return { b, ...evalue({ titre: b.titre, auteurs: b.auteurs || [], genre: b.genre, annee: anneeO(b), longueur: taille(b.pages) || c.longueur, pays: c.pays, tags: c.tags }, p) }; }).sort((a, b) => b.s - a.s); }
 
 /* ---------- profil et synchronisation ----------
@@ -228,7 +268,7 @@ const Synchro = {
     for (const b of tous()) { const id = !lointains.has(b.id) && K.get(cleL(b)); if (!id) continue; const a = L(id), avance = x => ['hors', 'envie', 'pal', 'abandon', 'encours', 'lu'].indexOf(x.statut), [x, y] = avance(b) > avance(a) ? [b, a] : [a, b];
       enreg('livres', { ...y, ...x, id }); for (const s of seances()) if (s.livre === b.id) enreg('seances', { ...s, livre: id });
       for (const l of [...E.listes.values()]) if (l.livres.includes(b.id)) { const N = { ...l.notes }; if (N[b.id]) { N[id] ||= N[b.id]; delete N[b.id]; } enreg('listes', { ...l, notes: N, livres: [...new Set(l.livres.map(i => i === b.id ? id : i))] }); }
-      for (const d of [...E.defis.values()]) if (d.cases?.some(c => c.livre === b.id)) enreg('defis', { ...d, cases: d.cases.map(c => c.livre === b.id ? { ...c, livre: id } : c) });
+      for (const d of [...E.defis.values()]) if (d.cases?.some(c => c.livre === b.id || c.prevu === b.id)) enreg('defis', { ...d, cases: d.cases.map(c => ({ ...c, ...(c.livre === b.id ? { livre: id } : {}), ...(c.prevu === b.id ? { prevu: id } : {}) })) });
       const ch = memo.lis('chrono'); if (ch?.livre === b.id) memo.met('chrono', { ...ch, livre: id }); ote('livres', b.id); }
   },
   async lance() {
@@ -245,7 +285,7 @@ const Synchro = {
   bientot() { if (!this.c?.gist) return; clearTimeout(this.t); this.t = setTimeout(() => this.lance(), 1500); }
 };
 /* Les livres retirés de toutes les listes disparaissent au bout d'un mois */
-const purgeHors = () => { const an = Date.now() - 30 * 864e5; for (const b of tous()) if (b.statut === 'hors' && (b.maj || 0) < an && !dansDesListes(b.id).length) ote('livres', b.id); };
+const purgeHors = () => { const an = Date.now() - 30 * 864e5; for (const b of tous()) if (b.statut === 'hors' && (b.maj || 0) < an && !garde(b.id)) ote('livres', b.id); };
 
 /* ---------- import et export ---------- */
 function csvLignes(s) {

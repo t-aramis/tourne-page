@@ -53,7 +53,8 @@ Fais quand même une sauvegarde de temps en temps : **Réglages**, puis **Sauveg
 
 ## 5. Personnaliser
 
-- `donnees.js` : les livres utilisés pour les conseils, les prix littéraires, les repères de la pile, les thèmes du bingo. Une ligne par élément.
+- `donnees.js` : les livres utilisés pour les conseils, les prix littéraires, les repères de la pile. Une ligne par élément.
+- `themes.js` : les thèmes des grilles de bingo et les livres suggérés pour chacun. Une ligne par thème.
 - `couvertures.js` : le dessin de chaque maison d'édition et de chaque collection de poche (papier, cadre, couleurs et place du texte, décor). Ce sont des clins d'œil simplifiés, sans logo. Une maison de plus = un bloc de plus.
 - `style.css` : les couleurs sont tout en haut.
 
