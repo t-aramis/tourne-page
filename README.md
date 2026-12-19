@@ -55,6 +55,7 @@ Fais quand même une sauvegarde de temps en temps : **Réglages**, puis **Sauveg
 
 - `donnees.js` : les livres utilisés pour les conseils, les prix littéraires, les repères de la pile. Une ligne par élément.
 - `sagas.js` : le visuel unique de chaque saga (Harry Potter, Dune, Fondation…) et les titres auxquels il s'applique. Une saga de plus = un bloc de plus.
+- `etageres.js` : la vue étagères et l'ordre personnalisé de la bibliothèque.
 - `genres.js` : la couverture de chaque genre, pour les livres sans édition dessinée et hors des sagas.
 - `themes.js` : les thèmes des grilles de bingo et les livres suggérés pour chacun. Une ligne par thème.
 - `couvertures.js` : le dessin de chaque maison d'édition et de chaque collection de poche (papier, cadre, couleurs et place du texte, décor). Ce sont des clins d'œil simplifiés, sans logo. Une maison de plus = un bloc de plus.

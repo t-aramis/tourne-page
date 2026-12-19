@@ -239,7 +239,10 @@ const Synchro = {
     }
     for (const [id, t] of Object.entries(S)) for (const c of COLL) { const o = E[c].get(id); if (o && (o.maj || 0) <= t) { E[c].delete(id); Base.ote(c, id); recu++; } }
     const an = Date.now() - 400 * 864e5; SUPPR = Object.fromEntries(Object.entries(S).filter(([id, t]) => t > an && !COLL.some(c => E[c].has(id)))); Base.divers('suppr', SUPPR);
-    if (d.reglages && (d.reglages.maj || 0) > (R.maj || 0)) { R = d.reglages; Base.divers('reglages', R); recu++; }
+    if (d.reglages) { // l'ordre des livres a sa propre date : changer un réglage ailleurs ne l'efface pas
+      const neuf = (d.reglages.maj || 0) > (R.maj || 0), range = (d.reglages.ordreMaj || 0) > (R.ordreMaj || 0);
+      if (neuf || range) { const o = range ? d.reglages : R; R = { ...(neuf ? d.reglages : R), ordre: o.ordre, ordreMaj: o.ordreMaj }; for (const k of ['ordre', 'ordreMaj']) if (R[k] === undefined) delete R[k]; Base.divers('reglages', R); recu++; }
+    }
     return recu;
   },
   nomFichier: nom => 'tournepage-profil-' + norme(nom).replace(/ /g, '-') + '.json',
