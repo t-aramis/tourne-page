@@ -82,7 +82,9 @@ function serie(act, depuis = iso()) {
 function meilleureSerie(act) { let m = 0; for (const d of Object.keys(act)) if (!act[plus(d, 1)]) m = Math.max(m, serie(act, d).n); return m; }
 const vitesse = () => { const s = seances().filter(s => s.minutes > 0 && s.pages > 0), m = somme(s, x => x.minutes); return m >= 20 ? somme(s, x => x.pages) / m * 60 : 0; };
 const rythme = () => { const t = iso(), a = plus(t, -27), s = seances().filter(s => s.date >= a); if (!s.length) return 0; const f = s.reduce((m, x) => x.date < m ? x.date : m, t); return somme(s, x => x.pages) / Math.max(5, ecartJ(f, t) + 1); };
-const epaisseur = p => (p || 220) * 0.0062 + 0.35;                      // en centimètres
+/* Épaisseur en centimètres, d'après le nombre de pages. Les gros volumes sont imprimés sur un papier plus fin :
+   au-delà de 450 pages, chaque page compte moins (repères mesurés : 320 p. = 2,1 cm ; 903 p. = 4,1 ; 1786 p. = 5,2) */
+const epaisseur = p => { const n = p || 220; return .35 + Math.min(n, 450) * .0062 + Math.max(0, Math.min(n, 900) - 450) * .0022 + Math.max(0, n - 900) * .0011; };
 const repere = cm => [...REPERES].reverse().find(r => r[0] <= cm);
 
 const estBD = b => b.genre === 'bd' || b.genre === 'manga';

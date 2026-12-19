@@ -2,33 +2,46 @@
 'use strict';
 
 /* ---------- étagères ---------- */
-/* Hauteur d'un livre, en pourcentage de l'étagère : les poches sont plus petits, les albums plus grands */
-function hauteurTranche(b) {
-  const s = hache(norme(b.titre) + 'h') % 100 / 100;
-  if (b.genre === 'manga') return 68 + s * 4;
-  if (b.genre === 'bd') return 95 + s * 5;
-  if (b.format === 'poche' || Object.values(POCHES).includes(maisonDe({ ...b, dessin: undefined }))) return 72 + s * 6;
-  return 82 + s * 13;
+/* Hauteur du livre en centimètres : celle de la notice BnF si on la connaît, sinon celle de la collection ou de la maison, sinon celle du format ou du genre */
+function hauteurCm(b) {
+  if (b.haut >= 10 && b.haut <= 45) return b.haut;
+  const s = hache(norme(b.titre) + 'h') % 100 / 100, f = b.format, ed = (b.editeur && editionDe(b)) || COLLECTIONS[b.dessin] || editionDe(b), poche = Object.values(POCHES).includes(ed), cm = ed?.cm || (poche ? 17.8 : 0);
+  if (b.genre === 'manga') return 18;
+  if (f === 'album' || b.genre === 'bd') return f === 'poche' ? 18 : 27 + s * 5;
+  if (f === 'poche' && !(poche && ed !== POCHES.serienoire)) return 17.8;
+  if (f === 'grand' && cm < 18.3) return 21 + s * 2;
+  return cm || 20.5 + s * 2.5;
 }
-/* Le plus grand corps qui fasse tenir le titre sur la tranche, avec le nom de l'auteur quand il reste de la place (l = largeur, h = hauteur, en pixels) */
-function texteTranche(b, l, h) {
-  const nom = (b.auteurs?.[0] || '').split(' ').pop(), w = l - 4, L = h - 40, M = String(b.titre || '').split(' ').map(m => large(m, CHASSE.sans) * 1.04), esp = large(' ', CHASSE.sans), ln = large(nom, CHASSE.sans);
+/* La même, en pourcentage de la hauteur d'étagère : proportionnelle jusqu'à 23 cm, puis resserrée pour que les albums tiennent */
+const hauteurTranche = b => { const h = hauteurCm(b); return h <= 23 ? Math.max(52, h * 4.12) : Math.min(100, 94.8 + (h - 23) * .6); };
+/* Dimensions, en pixels : les livres ont la taille de ceux de la pile de l'accueil (h = hauteur d'étagère, k = pixels par centimètre d'épaisseur, j = vide au-dessus, p = planche) */
+const petitEcran = matchMedia('(max-width:560px)');
+const meuble = () => petitEcran.matches ? { h: 265, k: 15, j: 12, p: 9 } : { h: 325, k: 17, j: 16, p: 11 };
+const styleMeuble = () => Object.entries(meuble()).map(([k, v]) => `--${k}:${v}px`).join(';');
+petitEcran.addEventListener?.('change', () => affiche());
+/* Le plus grand corps qui fasse tenir le titre sur la tranche, avec l'auteur (nom complet si possible, sinon nom de famille) quand il reste de la place */
+const interT = p => p === 'anton' ? 1.18 : 1.1; // interligne sur la tranche
+const nomFamille = a => { const M = a.split(' '); let i = M.length - 1; while (i > 1 && PARTICULE.test(M[i - 1])) i--; return M.slice(i).join(' ').replace(/^de (?=\S)/i, ''); };
+function texteTranche(b, l, h, d, bords) {
+  const complet = (b.auteurs?.[0] || '').replace(/\s*\(.*?\)/g, ''), noms = [...new Set([complet, nomFamille(complet)])].filter(Boolean).map(n => [n, large(d.majA ? n.toUpperCase() : n, CHASSE[d.pa]) * 1.02]), P = CHASSE[d.pt], li = interT(d.pt), w = l - 4, L = h - bords, M = String((d.maj ? b.titre.toUpperCase() : b.titre) || '').split(' ').map(m => large(m, P) * 1.04), esp = large(' ', P);
   const lignes = c => { let k = 1, x = 0; for (const m of M) { if (m * c > L) return 99; if (x && (x + m) * c > L) { k++; x = 0; } x += m + esp; } return k; };
   let seul = null;
-  for (let c = Math.min(20, w * .74); c >= 10; c -= .5) {
-    const k = lignes(c), e = k * c * 1.1; if (e > w) continue;
-    const long = somme(M, m => m + esp) * c, p = Math.max(9.5, c * .74); seul ||= { c, k };
-    if (c < seul.c * .7) break;
-    if (nom && k === 1 && long + ln * p + 10 <= L) return { c, k, p, pos: 'bout' };
-    if (nom && e + p * 1.15 + 1 <= w && ln * p <= L) return { c, k, p, pos: 'ligne' };
+  for (let c = Math.min(22, w * .72); c >= 9.5; c -= .5) {
+    const k = lignes(c), e = k * c * li; if (e > w) continue;
+    const long = somme(M, m => m + esp) * c, p = Math.min(16, Math.max(9.5, c * .78)); seul ||= { c, k };
+    if (c < seul.c * .6) break;
+    for (const [nom, n] of noms) {
+      if (e + p * 1.15 + 1 <= w && n * p <= L) return { c, k, p, nom, pos: 'ligne' };
+      if (k === 1 && long + n * p + 14 <= L) return { c, k, p, nom, pos: 'bout' };
+    }
   }
-  return seul || { c: 10.5, k: 1 };
+  return seul || { c: 11, k: 1 };
 }
-function tranche(b, at) {
-  const cm = epaisseur(b.pages), s = hache(b.titre + b.id), [c, f, x] = teinte(b), h = hauteurTranche(b), t = texteTranche(b, Math.max(19, cm * 13), h * 1.9), nom = (b.auteurs?.[0] || '').split(' ').pop();
-  return `<span class="place ${b.statut === 'encours' ? 'lecture' : ''}" data-o="${b.id}"><button class="tranche b${(s >> 9) % 3}" style="--c:${c};--f:${f};--x:${x};--cm:${cm.toFixed(2)};height:${h.toFixed(1)}%" ${at} data-info="${esc(b.titre)}, ${esc(auteur(b))}" aria-label="${esc(b.titre)}, ${esc(auteur(b))}"><span class="${t.pos || ''}"><b class="${t.k === 1 ? 'une' : ''}" style="--t:${t.c}px">${esc(b.titre)}</b>${t.pos ? `<small style="--t:${t.p.toFixed(1)}px">${esc(nom)}</small>` : ''}</span></button></span>`;
+function tranche(b, at, m) {
+  const cm = epaisseur(b.pages), d = dosDe(b), h = Math.round(hauteurTranche(b) * m.h / 100), l = Math.round(Math.max(16, cm * m.k)), ov = d.ovale ? Math.min(13, l * .42) : 0, bas = d.filets.reduce((x, f) => Math.max(x, f[0] + f[1]), 3) + 10, haut = ov ? Math.round(ov * 1.5) + 22 : bas, t = texteTranche(b, l, h, d, haut + bas);
+  return `<span class="place ${b.statut === 'encours' ? 'lecture' : ''}" data-o="${b.id}"><button class="tranche" style="--c:${d.fond};width:${l}px;height:${h}px" ${at} data-info="${esc(b.titre)}, ${esc(auteur(b))}" aria-label="${esc(b.titre)}, ${esc(auteur(b))}">${d.filets.map(([y, e, c]) => `<i style="top:${y}px;height:${e}px;background:${c}"></i><i style="bottom:${y}px;height:${e}px;background:${c}"></i>`).join('')}${ov ? `<em style="background:${d.ovale};width:${ov.toFixed(1)}px;height:${(ov * 1.5).toFixed(1)}px"></em>` : ''}<span class="${t.pos || ''}" style="padding:${bas}px 0 ${haut}px"><b class="${t.k === 1 ? 'une' : ''}" style="font-size:${t.c}px;color:${d.titre};font-family:${famille(d.pt)};line-height:${interT(d.pt)}${d.maj ? ';text-transform:uppercase' : ''}">${esc(b.titre)}</b>${t.pos ? `<small style="font-size:${t.p.toFixed(1)}px;color:${d.auteur};font-family:${famille(d.pa)}${d.majA ? ';text-transform:uppercase' : ''}">${esc(t.nom)}</small>` : ''}</span></button></span>`;
 }
-const etageres = (S, at) => `<div class="etageres"><div class="rangs">${S.map(b => tranche(b, at(b))).join('')}</div></div>`;
+const etageres = (S, at) => { const m = meuble(); return `<div class="etageres" style="${styleMeuble()}"><div class="rangs">${S.map(b => tranche(b, at(b), m)).join('')}</div></div>`; };
 
 /* ---------- ordre personnalisé ---------- */
 /* Une seule liste d'identifiants, gardée avec les réglages (donc synchronisée). Les livres ajoutés ensuite arrivent à la fin. */
@@ -66,7 +79,7 @@ const Glisse = {
   part() {
     const g = this.g; if (!g || g.parti) return; g.parti = true; $('#bulle').hidden = true; navigator.vibrate?.(12);
     const r = g.el.getBoundingClientRect(), f = g.fantome = g.el.cloneNode(true); f.removeAttribute('data-o'); f.className += ' fantome'; f.style.cssText += `;width:${r.width}px;height:${r.height}px`;
-    const h = document.createElement('div'); h.className = g.el.parentElement.className + ' porteur'; h.append(f); document.body.append(h); g.h = h; g.el.classList.add('creux'); document.documentElement.classList.add('glisse'); this.boucle();
+    const h = document.createElement('div'); h.className = g.el.parentElement.className + ' porteur'; h.style.cssText = styleMeuble(); h.append(f); document.body.append(h); g.h = h; g.el.classList.add('creux'); document.documentElement.classList.add('glisse'); this.boucle();
   },
   bouge(e) {
     const g = this.g; if (!g || e.pointerId !== g.pid) return; g.x = e.clientX; g.y = e.clientY;

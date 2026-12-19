@@ -75,7 +75,7 @@ const GENRES_DESSINS = (() => {
   const S = {};
   for (const [k, g] of Object.entries(D)) S['g_' + k] = {
     nom: GENRES[k], genre: k, tons: g.tons, mesure: true, pied: true, texte: { haut: 10, gauche: 10, droite: 8, al: 'left', max: 43 },
-    variante: (h, b) => { const p = g.tons[(b.couleur ?? h >>> 5) % g.tons.length]; return { p, fond: p[0], titre: p[4], auteur: p[4], dos: [p[0], p[4], p[1]] }; },
+    variante: (h, b) => { const p = g.tons[(b.couleur ?? h >>> 5) % g.tons.length]; return { p, fond: p[0], titre: p[4], auteur: p[4] }; },
     decor: (h, b, m) => C(-1, -1, 102, 152, m.p[0]) + g.dessin(...m.p) + C(-1, 131, 102, 20, m.p[0])
   };
   return S;

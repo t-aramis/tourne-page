@@ -4,7 +4,7 @@
    Pour ajuster une saga :
    auteur = comment reconnaître l'auteur ; titres = comment reconnaître les livres de la saga (tout en minuscules, sans accent ni ponctuation)
    police = didot (fine), cinzel (capitales antiques) ou anton (étroite) ; sans ce réglage, la police de l'application
-   fond, titre, plume = couleurs du fond, du titre et de l'auteur ; dos = [fond, texte, bande] du livre couché dans la pile
+   fond, titre, plume = couleurs du fond, du titre et de l'auteur
    decor = formes SVG dans un cadre de 100 sur 150 ; le texte occupe le haut, le dessin commence vers 60
    Pour ajouter une saga, copie un bloc et donne-lui un nouveau nom. */
 'use strict';
@@ -21,9 +21,9 @@ const SAGAS = (() => {
       decor: () => R(50, 92, 25, '#F4ECFF') + R(59, 86, 21, LILAS) + sapin(17, 140, 62, '#160A33') + sapin(84, 142, 72, '#160A33') + sapin(50, 146, 34, '#24104F') + C(0, 136, 100, 15, '#160A33') },
     anneaux: { nom: 'Le Seigneur des anneaux', auteur: /\btolkien\b/, titres: /seigneur des anneaux|(communaute|fraternite) de l anneau|deux tours|retour du roi|lord of the rings|fellowship of the ring|two towers|return of the king/, police: 'cinzel', fond: VERT, titre: PALE, plume: BLANC,
       decor: () => F('M-12 128L24 82L58 128z', '#00573C') + F('M22 134L64 66L108 134z', NUIT) + F('M64 66l-8.6 14l6 -3l4 5l4.5 -5l3.6 3z', ORANGE) + F('M0 151V122Q44 108 100 126V151z', '#7FC46B') + F('M34 151Q66 140 48 131T60 115Q42 124 36 131T16 151z', PALE) },
-    trone: { nom: 'Le Trône de fer', auteur: /\br r martin\b|\bmartin george\b|\bgeorge martin\b/, titres: /trone de fer|donjon rouge|bataille des rois|ombre malefique|invincible forteresse|intrigues a port real|^l epee de feu|noces pourpres|loi du regicide|sables de dorne|festin pour les corbeaux|bucher d un roi|dragons de meereen|danse avec les dragons|^le chaos$|game of thrones|clash of kings|storm of swords|feast for crows|dance with dragons/, police: 'cinzel', fond: '#DCEBFA', titre: NUIT, plume: ROUGE, dos: ['#DCEBFA', NUIT, ROUGE],
+    trone: { nom: 'Le Trône de fer', auteur: /\br r martin\b|\bmartin george\b|\bgeorge martin\b/, titres: /trone de fer|donjon rouge|bataille des rois|ombre malefique|invincible forteresse|intrigues a port real|^l epee de feu|noces pourpres|loi du regicide|sables de dorne|festin pour les corbeaux|bucher d un roi|dragons de meereen|danse avec les dragons|^le chaos$|game of thrones|clash of kings|storm of swords|feast for crows|dance with dragons/, police: 'cinzel', fond: '#DCEBFA', titre: NUIT, plume: ROUGE,
       decor: () => F('M0 151V92h16v-8h18v12h16v-16h20v10h14v-8h16v69z', BLANC) + F('M16 151V84h18v67zM50 151V80h20v71zM84 151V82h16v69z', CIEL) + T('M27 84V62', NUIT, 2) + F('M28 63h24l-7 6l7 6H28z', ROUGE) + F('M0 151V138L22 128L44 140L70 126L100 138V151z', NUIT) },
-    hunger: { nom: 'Hunger Games', auteur: /\bsuzanne collins\b|\bcollins suzanne\b/, titres: /hunger games|embrasement|^la revolte\b|ballade du serpent|lever de soleil sur la moisson|catching fire|mockingjay|ballad of songbirds|sunrise on the reaping/, police: 'anton', fond: ORANGE, titre: NUIT, plume: NUIT, dos: [ORANGE, NUIT, BLANC],
+    hunger: { nom: 'Hunger Games', auteur: /\bsuzanne collins\b|\bcollins suzanne\b/, titres: /hunger games|embrasement|^la revolte\b|ballade du serpent|lever de soleil sur la moisson|catching fire|mockingjay|ballad of songbirds|sunrise on the reaping/, police: 'anton', fond: ORANGE, titre: NUIT, plume: NUIT,
       decor: () => [46, 35, 24, 13].map((r, i) => R(50, 112, r, i % 2 ? ORANGE : NUIT)).join('') + R(50, 112, 5, JAUNE) + T('M93 69L56 106', BLANC, 2.6) + F('M50 112l3 -10l7 7z', BLANC) + T('M84 78v-9M84 78h9M90 72v-9M90 72h9', BLANC, 2.2) },
     dune: { nom: 'Dune', auteur: /\bherbert\b/, titres: /\bdune\b|maison des meres/, police: 'anton', fond: PALE, titre: ROUGE, plume: BRUN,
       decor: () => R(30, 82, 13, ORANGE) + R(62, 72, 6, ROUGE) + F('M0 114Q34 84 62 102T100 98V151H0z', JAUNE) + F('M0 132Q30 108 56 120Q78 130 100 112V151H0z', ORANGE) + F('M0 148Q42 118 100 142V151H0z', ROUGE) },
@@ -58,7 +58,7 @@ const SAGAS = (() => {
     robots: { nom: 'Le Cycle des robots', auteur: /\basimov\b/, titres: /\brobots?\b|cavernes d acier|feux du soleil|caves of steel|naked sun/, fond: '#BFE8D4', titre: NUIT, plume: VERT,
       decor: () => T('M50 84V70', NUIT, 3) + R(50, 68, 4.5, ROUGE) + C(14, 100, 72, 12, NUIT, 4) + C(21, 82, 58, 48, KLEIN, 9) + C(28, 92, 44, 17, NUIT, 8.5) + R(39, 100.5, 5.5, JAUNE) + R(61, 100.5, 5.5, JAUNE) + N(4, i => C(35 + i * 8, 117, 5, 6, CIEL, 1)) + C(41, 130, 18, 8, NUIT) + F('M8 151Q10 137 26 137H74Q90 137 92 151z', KLEIN) }
   };
-  for (const m of Object.values(S)) Object.assign(m, { mesure: true, texte: centre(9, { gauche: 8, droite: 8, max: 49 }), auteur_: m.auteur, auteur: m.plume, dos: m.dos || [m.fond, m.titre, m.plume] });
+  for (const m of Object.values(S)) Object.assign(m, { mesure: true, texte: centre(9, { gauche: 8, droite: 8, max: 49 }), auteur_: m.auteur, auteur: m.plume });
   return S;
 })();
 Object.assign(COLLECTIONS, SAGAS);
