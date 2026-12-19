@@ -82,7 +82,7 @@ button.dos{transition:transform .16s}button.dos:hover,button.dos:focus-visible{t
 /* Couvertures par maison d'édition : le décor occupe toute la page, le texte est placé par couvertures.js */
 .couv.m{box-shadow:0 0 0 1.5px var(--trait)}.couv.m>svg{inset:0;height:100%}
 .couv.m .tx{position:absolute;display:flex;flex-direction:column;z-index:1}.couv.m .t,.couv.m .au{position:static;inset:auto;padding:0;background:none}
-.couv.m .t{line-height:1.08;hyphens:manual;overflow-wrap:break-word}.couv.m .au{font-size:max(7.4cqw,8px)}
+.couv.m .t{padding-top:.16em;margin-top:-.16em;line-height:1.08;hyphens:manual;overflow-wrap:break-word}.couv.m .au{font-size:max(7.4cqw,8px)}
 @container (max-width:74px){.couv.m .au,.couv.m .tx .au{display:none}}
 .visuels{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}.visuels>div{width:112px;font-size:14.5px;line-height:1.25}.visuels .choisir{display:block;width:100%;margin-bottom:9px}
 .choisir.dessin[aria-pressed=true]::after{content:"Choisi";top:auto;bottom:6px}

@@ -61,19 +61,42 @@ const motif = (h, a, b, x, y, l, ht, cadrage = 'xMidYMax meet') => `<svg x="${x}
 const coins = (x, y, l, ht, c, q = 7) => `<path d="M${x - 1} ${y - 1}h${l + 2}v${ht + 2}h${-l - 2}zM${x + q} ${y}q${-q} 0 ${-q} ${q}v${ht - 2 * q}q0 ${q} ${q} ${q}h${l - 2 * q}q${q} 0 ${q} ${-q}v${-(ht - 2 * q)}q0 ${-q} ${-q} ${-q}z" fill="${c}" fill-rule="evenodd"/>`;
 /* Trame de gros points, comme une affiche pop */
 const trame = c => [...Array(12).keys()].flatMap(j => [...Array(9).keys()].map(i => `<circle cx="${i * 12.5 + (j % 2 ? 6.25 : 0)}" cy="${66 + j * 8}" r="${(1 + j * .48).toFixed(1)}" fill="${c}"/>`)).join('');
-const espace = h => { const x = 28 + h % 44, r = 22 + (h >>> 5) % 12, [p, q] = tire([[ORANGE, JAUNE], [ROSE, CIEL], [KLEIN, CIEL], [VERT, JAUNE], [LILAS, ROSE]], h); return [...Array(26).keys()].map(i => `<circle cx="${(i * 37 + h % 13) % 100}" cy="${44 + (i * 53 + h % 29) % 88}" r="${i % 5 ? .7 : 1.3}" fill="#fff"/>`).join('') + `<circle cx="${x}" cy="97" r="${r}" fill="${p}"/><ellipse cx="${x}" cy="97" rx="${r * 1.7}" ry="${r * .34}" fill="none" stroke="${q}" stroke-width="3.4" transform="rotate(${h % 50 - 25} ${x} 97)"/><circle cx="${(x + 48) % 88 + 6}" cy="66" r="5" fill="${q}"/>`; };
 /* Pléiade : la couleur du cuir suit le siècle de l'œuvre */
 const cuir = b => { const n = anneeO(b) || 1950; return n >= 1900 ? '#A85518' : n >= 1800 ? VERT : n >= 1700 ? KLEIN : n >= 1600 ? '#B01F18' : n >= 1500 ? '#6E2F14' : n >= 500 ? VIOLET : '#1F5B4A'; };
+/* Totem : une palette par illustration [fond, forme 1, forme 2, auteur, titre], dans l'ordre des motifs ; les textes reprennent les deux couleurs des formes */
+const TOTEMS = [
+  [PALE, '#C8502A', '#14594F', '#14594F', '#BF4420'],
+  ['#E6DAFF', VIOLET, '#D1356F', '#5A3190', '#C2296A'],
+  ['#CFE8FF', KLEIN, NUIT, NUIT, KLEIN],
+  ['#FFE3EC', '#D1356F', KLEIN, KLEIN, '#C8286A'],
+  ['#DDF1E4', VERT, '#E0600F', '#00633F', '#C24E08'],
+  ['#CDEFF0', '#0B6E7A', ROUGE, '#0B5C68', ROUGE],
+  ['#FFE0C2', '#8A3B12', VERT, '#7A3310', '#00704A'],
+  ['#FFF0B8', ROUGE, NUIT, NUIT, ROUGE],
+  ['#E6EDD3', '#4C7A28', '#C8502A', '#3B611D', '#B5431A']
+];
+/* Librio : une palette par illustration [fond, forme 1, forme 2, titre, auteur et filets], dans l'ordre des motifs */
+const DUOS = [
+  ['#0F4C81', '#4FB3E3', '#F08A24', '#D4660A', '#0F4C81'],
+  ['#F6B83C', VERT, '#E4572E', VERT, '#B23A14'],
+  ['#14594F', '#8FE3C0', JAUNE, '#A87400', '#14594F'],
+  [NUIT, ROSE, '#FF6F91', '#D1356F', NUIT],
+  ['#0B6E7A', '#8FDCD6', ROUGE, ROUGE, '#0B5C68'],
+  [CIEL, KLEIN, ROUGE, KLEIN, ROUGE],
+  [VIOLET, '#FF9EC4', LILAS, '#C2377E', VIOLET],
+  [JAUNE, ROUGE, NUIT, ROUGE, NUIT],
+  ['#8A3B12', ORANGE, PALE, '#D4660A', '#8A3B12']
+];
 const POCHES = {
   foliojunior: { nom: 'Folio Junior', re: /\bfolio (junior|cadet|benjamin)\b/, variante: h => { const [c, f] = COUL[(h >>> 3) % 9]; return { fond: c, titre: f, auteur: f, dos: [c, f, BLANC] }; }, texte: centre(9, { gauche: 8, droite: 8, max: 46 }), decor: (h, b, m) => image(h * 7 + 3 >>> 0, 8, 58, 84, 78, m.fond) + coins(8, 58, 84, 78, m.fond) + plage(141, 9, BLANC) },
   foliopolicier: { nom: 'Folio Policier', re: /\bfolio policier\b/, fond: NUIT, titre: JAUNE, auteur: BLANC, trait: JAUNE, texte: { haut: 11, gauche: 9, droite: 8, al: 'left', max: 58 }, dos: [NUIT, JAUNE, JAUNE], decor: h => motif(h, JAUNE, GRIS, 0, 74, 100, 76, 'xMidYMax slice') },
-  foliosf: { nom: 'Folio SF', re: /\bfolio (sf|science fiction)\b/, fond: NUIT, titre: BLANC, auteur: CIEL, texte: { haut: 10, gauche: 9, droite: 8, al: 'left', max: 50 }, dos: [NUIT, BLANC, ARGENT], decor: h => espace(h) + plage(136, 14, ARGENT) },
+  totem: { nom: 'Totem', re: /\btotem\b/, fond: BLANC, mesure: true, police: 'anton', maj: true, corps: 10.5, ecart: 2.5, nomme: { police: 'anton', petit: 9, grand: 17, maj: true }, variante: h => { const [ciel, x, y, auteur, titre] = TOTEMS[h % TOTEMS.length]; return { ciel, x, y, auteur, titre, dos: [ciel, auteur, titre] }; }, texte: { haut: 11, gauche: 11, droite: 10, al: 'right', max: 53 }, decor: (h, b, m) => `<rect x="4" y="4" width="92" height="142" fill="${m.ciel}"/>` + motif(h, m.x, m.y, 4, 67, 92, 79, 'xMidYMid slice') + coins(4, 4, 92, 142, BLANC) + `<circle cx="83" cy="132" r="7" fill="${BLANC}" stroke="${m.auteur}" stroke-width="1.8"/><circle cx="83" cy="132" r="2.6" fill="${m.titre}"/>` },
   folioessais: { nom: 'Folio Essais', re: /\bfolio (essais|histoire|actuel|documents|biographies)\b/, fond: BLANC, titre: ROUGE, auteur: NUIT, sans: true, texte: { haut: 12, gauche: 10, droite: 8, al: 'left', max: 62 }, dos: [BLANC, ROUGE, ROUGE], decor: h => image(h, 10, 82, 44, 44) + plage(138, 12, ROUGE) },
   folioclassique: { nom: 'Folio Classique', re: /\bfolio ?(classique|plus|theatre)|\bfolioplus/, fond: BLANC, titre: NUIT, auteur: NUIT, texte: centre(10, { gauche: 8, droite: 8, max: 46 }), dos: [BLANC, NUIT, ORANGE], decor: h => image(h, 0, 58, 100, 76) + `<path d="M34 142h32" stroke="${NUIT}" stroke-width="2.4"/>` },
   folio: { nom: 'Folio', re: /\bfolio\b/, fond: BLANC, titre: NUIT, auteur: NUIT, texte: { haut: 11, gauche: 9, droite: 8, al: 'left', max: 50 }, dos: [BLANC, NUIT, ROSE], decor: h => { const [x, y] = tire([[KLEIN, ROSE], [ROUGE, JAUNE], [VERT, ORANGE], [ORANGE, KLEIN], [NUIT, CIEL], [VIOLET, JAUNE]], h); return motif(h, x, y, 4, 60, 92, 90); } },
   livredepoche: { nom: 'Le Livre de Poche', re: /\blivre de poche\b|librairie generale francaise|\blgf\b/, fond: BLANC, titre: ROUGE, auteur: NUIT, texte: centre(9, { h: 38, gauche: 8, droite: 8 }), dos: [ROUGE, BLANC, JAUNE], decor: h => image(h, -.5, 52, 101, 67, [ROUGE, BLANC]) + `<ellipse cx="85" cy="135" rx="6.2" ry="9.4" fill="${ROUGE}"/>` },
   pocket: { nom: 'Pocket', re: /\bpocket\b|\bpkj\b/, variante: h => { const [c, f] = tire([[KLEIN, BLANC], [JAUNE, NUIT], [VERT, BLANC], [ROUGE, BLANC], [NUIT, BLANC]], h); return { fond: c, titre: f, auteur: f, dos: [c, f, f] }; }, texte: { haut: 15, gauche: 8, droite: 18, al: 'left', h: 46 }, decor: (h, b, m) => image(h * 5 + 1 >>> 0, 0, 0, 100, 150, m.fond) + `<path d="M0 10h88v56H0z" fill="${m.fond}"/><path d="M88 10h5v56h-5z" fill="${BLANC}"/>` },
-  jailu: { nom: 'J’ai lu', re: /\bj ai lu\b|\blibrio\b/, fond: NUIT, titre: BLANC, auteur: ROSE, texte: { haut: 99, gauche: 9, droite: 8, al: 'left', max: 46 }, dos: [NUIT, BLANC, ROUGE], decor: h => image(h, 0, 0, 100, 100, ROUGE) + `<path d="M0 96L100 80v12L0 108z" fill="${ROUGE}"/><path d="M0 100L100 84v66H0z" fill="${NUIT}"/>` },
+  jailu: { nom: 'J’ai lu', re: /^(?!.*\blibrio\b).*\bj ai lu\b/, fond: NUIT, titre: BLANC, auteur: ROSE, texte: { haut: 99, gauche: 9, droite: 8, al: 'left', max: 46 }, dos: [NUIT, BLANC, ROUGE], decor: h => image(h, 0, 0, 100, 100, ROUGE) + `<path d="M0 96L100 80v12L0 108z" fill="${ROUGE}"/><path d="M0 100L100 84v66H0z" fill="${NUIT}"/>` },
   dixhuit: { nom: '10/18', re: /\b10 18\b/, variante: h => { const [c, p, t] = tire([[JAUNE, ROUGE, NUIT], [ROSE, KLEIN, NUIT], [CIEL, ROUGE, NUIT], [ORANGE, NUIT, NUIT], [LILAS, ORANGE, NUIT]], h); return { fond: c, titre: t, auteur: t, point: p, dos: [c, t, p] }; }, sans: true, corps: 18, texte: { haut: 10, gauche: 9, droite: 7, al: 'left', max: 54 }, decor: (h, b, m) => trame(m.point) },
   points: { nom: 'Points', re: /\bpoints\b/, fond: BLANC, titre: NUIT, auteur: ROUGE, texte: { haut: 97, gauche: 10, droite: 8, al: 'left', max: 47 }, dos: [BLANC, NUIT, KLEIN], decor: h => image(h, 8, 8, 84, 82) },
   babel: { nom: 'Babel', re: /\bbabel\b/, variante: h => { const [c, p, t] = tire([[JAUNE, NUIT, NUIT], [ROUGE, PALE, BLANC], [VERT, ROSE, BLANC], [CIEL, KLEIN, NUIT], [ORANGE, PALE, NUIT], [LILAS, NUIT, NUIT]], h); return { fond: c, titre: t, auteur: t, point: p, dos: [c, t, p] }; }, texte: centre(16, { h: 46, gauche: 17, droite: 17 }), decor: (h, b, m) => motif(h, m.point, m.fond, 0, 0, 100, 150, 'xMidYMax slice') + `<rect x="10" y="11" width="80" height="56" fill="${m.fond}" stroke="${m.point}" stroke-width="1.6"/><circle cx="50" cy="133" r="10.5" fill="${m.fond}"/><path d="M50 126l6.6 11.4H43.4z" fill="${m.titre}"/>` },
@@ -82,30 +105,42 @@ const POCHES = {
   poesie: { nom: 'Poésie Gallimard', re: /gallimard.*\bpoesie\b/, fond: BLANC, titre: KLEIN, auteur: NUIT, texte: centre(14, { gauche: 8, droite: 8, max: 46 }), dos: [BLANC, KLEIN, CIEL], decor: h => [[CIEL, KLEIN], [ROSE, ROUGE], [PALE, ORANGE], [LILAS, VIOLET]].map(([c, p], i) => `<rect x="${i * 25}" y="84" width="25" height="38" fill="${c}"/>` + motif(h, p, c, i * 25, 84, 25, 38, 'xMidYMid slice')).join('') },
   serienoire: { nom: 'Série Noire', re: /\bserie noire\b/, fond: NUIT, titre: JAUNE, auteur: BLANC, texte: centre(36, { h: 74, gauche: 14, droite: 14 }), corps: 17, dos: [NUIT, JAUNE, BLANC], decor: () => filet(4, BLANC, 2.2) },
   pleiade: { nom: 'La Pléiade', re: /\bpleiade\b/, titre: '#FFD766', auteur: '#FFD766', variante: (h, b) => { const c = cuir(b); return { fond: c, dos: [c, '#FFD766', '#FFD766'] }; }, texte: centre(42, { h: 62, gauche: 16, droite: 10 }), decor: () => [7, 10, 13, 34, 37, 109, 112, 133, 136, 139].map(y => `<path d="M6 ${y}h94" stroke="#FFD766" stroke-width="1"/>`).join('') },
-  ecoledesloisirs: { nom: 'L’École des loisirs', re: /\becole des loisirs\b/, titre: NUIT, auteur: NUIT, variante: h => { const c = tire([CIEL, PALE, ROSE, LILAS, '#FFC48A'], h); return { fond: c, dos: [c, NUIT, BLANC] }; }, texte: centre(12, { gauche: 9, droite: 9, max: 44 }), decor: h => `<rect x="13" y="60" width="74" height="74" fill="${BLANC}"/>` + image(h * 3 + 2 >>> 0, 16, 63, 68, 68) }
+  ecoledesloisirs: { nom: 'L’École des loisirs', re: /\becole des loisirs\b/, titre: NUIT, auteur: NUIT, variante: h => { const c = tire([CIEL, PALE, ROSE, LILAS, '#FFC48A'], h); return { fond: c, dos: [c, NUIT, BLANC] }; }, texte: centre(12, { gauche: 9, droite: 9, max: 44 }), decor: h => `<rect x="13" y="60" width="74" height="74" fill="${BLANC}"/>` + image(h * 3 + 2 >>> 0, 16, 63, 68, 68) },
+  librio: { nom: 'Librio', re: /\blibrio\b/, fond: BLANC, mesure: true, police: 'anton', maj: true, corps: 16, ecart: 4.5, regles: true, variante: h => { const [haut, x, y, titre, auteur] = DUOS[h % DUOS.length]; return { haut, x, y, titre, auteur, dos: [titre, BLANC, BLANC] }; }, texte: centre(98, { h: 48, gauche: 8, droite: 8 }), decor: (h, b, m) => `<rect width="100" height="97" fill="${m.haut}"/>` + motif(h, m.x, m.y, 0, 0, 100, 97, 'xMidYMid slice') + `<path d="M32 97.5L50 80L68 97.5z" fill="${BLANC}"/><path d="M44.5 92.6h11" stroke="${m.titre}" stroke-width="1.8"/>` },
+  quarto: { nom: 'Quarto', re: /\bquarto\b/, fond: BLANC, titre: NUIT, auteur: ROUGE, mesure: true, police: 'sans', corps: 9.5, ecart: 4, nomme: { police: 'titre', petit: 8, grand: 18 }, texte: { haut: 6, gauche: 9, droite: 8, al: 'left', max: 55 }, dos: [BLANC, ROUGE, NUIT], decor: h => `<rect y="62" width="100" height="88" fill="${NUIT}"/>` + motif(h, ARGENT, GRIS, 0, 62, 100, 88, 'xMidYMid slice') + `<rect x="56" y="134" width="44" height="9" fill="${BLANC}"/><path d="M61 138.5h15" stroke="${ROUGE}" stroke-width="1.8"/><path d="M79 138.5h15" stroke="${NUIT}" stroke-width="1.8"/>` }
 };
 const COLLECTIONS = { ...POCHES, ...MAISONS };
 const habille = (m, b) => m.variante ? { ...m, ...m.variante(hache(norme(b.titre) + 'm'), b) } : m;
-/* Largeur de chaque lettre dans les quatre polices de titre (en 1/80 de corps), pour que les titres des sagas tiennent dans la place prévue */
-const CHASSE = {"titre": "7<FSSdi5KKSS;:;ISSSSSSSSSS;;KSKJce\\]cZXccDUeVjeaZaaW[ecvcaZKIKKKKPVMWMEQY@A^@pYSXWNIHYUrSULKKKX;", "didot": "?;EMLk_4AACU5B::QJPPOQRIPP:<RWRGb_\\T_[W[`A<aWl^\\S]XLX_]t_ZX?R?KJ=KOFSH=MS:6Q:iSNRPDD=SMbLNHK4KU?", "cinzel": "79@QP^d3EEBI5A5EWBTPUOUOSU55JIIHr\\YaeVSfhBB`TohiWj_QXe]q][XDEDOKNWSZ_PN]_?>YOhaaR`XLS[ViWVTA8AK7", "anton": "65EOHxM4::G?6<5CK=KKKKKKKK67=<=JhJIIJDCJK5HIC_KJIJIHCII\\JGD<C<I@<JKJKJ9KK68J7`KKKK?I;KH[HHB>4>J6"};
+/* Largeur de chaque lettre dans chaque police de titre (en 1/80 de corps), pour que les titres des sagas tiennent dans la place prévue */
+const CHASSE = {"sans": ":;DYXj\\7??HR;H9LXBPTVTULUU:;RRRMs\\Y\\]US^^:RYSk`aWaZXS^\\sYZT?L?RGTPUPUQBUS78P7gSSUUBL@RPhPTLC:CR;", "titre": "7<FSSdi5KKSS;:;ISSSSSSSSSS;;KSKJce\\]cZXccDUeVjeaZaaW[ecvcaZKIKKKKPVMWMEQY@A^@pYSXWNIHYUrSULKKKX;", "didot": "?;EMLk_4AACU5B::QJPPOQRIPP:<RWRGb_\\T_[W[`A<aWl^\\S]XLX_]t_ZX?R?KJ=KOFSH=MS:6Q:iSNRPDD=SMbLNHK4KU?", "cinzel": "79@QP^d3EEBI5A5EWBTPUOUOSU55JIIHr\\YaeVSfhBB`TohiWj_QXe]q][XDEDOKNWSZ_PN]_?>YOhaaR`XLS[ViWVTA8AK7", "anton": "65EOHxM4::G?6<5CK=KKKKKKKK67=<=JhJIIJDCJK5HIC_KJIJIHCII\\JGD<C<I@<JKJKJ9KK68J7`KKKK?I;KH[HHB>4>J6"};
 const large = (mot, P = CHASSE.titre) => [...mot.normalize('NFD').replace(/[\u0300-\u036f\u2060]/g, '').replace(/[’‘]/g, '\x7f').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/\u00a0/g, ' ')].reduce((s, x) => { const k = x.charCodeAt(0) - 32; return s + (P.charCodeAt(k >= 0 && k < 96 ? k : 78) - 35) / 80; }, 0);
-const CORPS = { didot: [15, 1.1], cinzel: [13, 1.12], anton: [17, 1.24] }; // taille maximale et interligne
-const corpsTitre = (titre, l, place, police) => {
-  const P = CHASSE[police] || CHASSE.titre, [max, li] = CORPS[police] || [13.5, 1.1];
+const CORPS = { titre: [13.5, 1.1], sans: [14, 1.12], didot: [15, 1.1], cinzel: [13, 1.12], anton: [17, 1.24] }; // taille maximale et interligne
+const corpsTitre = (titre, l, place, police, plafond) => {
+  const P = CHASSE[police] || CHASSE.titre, [base, li] = CORPS[police] || CORPS.titre, max = plafond || base;
   const M = String(titre || '').split(/ |(?<=-)(?!\u2060)/).map(w => [large(w, P) * 1.03, /-$/.test(w) ? 0 : large(' ', P)]); let c = Math.min(max, l / Math.max(.3, ...M.map(w => w[0])));
   const lignes = () => { let k = 1, x = 0; for (const [w, e] of M) { if (x && (x + w) * c > l) { k++; x = 0; } x += w + e; } return k; };
   while (c > 4.5 && lignes() * c * li > place) c -= .3; return Math.floor(c * 10) / 10;
 };
 /* Dessin complet : papier, décor, texte (auteur puis titre, comme sur la plupart des couvertures françaises) */
+/* Nom de l'auteur mis en avant : prénoms en petit, nom en grand (les particules restent avec le nom) */
+const nomEnGrand = (a, l, g, c) => {
+  const M = String(a || '').split(/\s+/).filter(Boolean); let i = Math.max(0, M.length - 1); while (i > 1 && /^(de|du|des|la|le|von|van|der|den|di|da|del|el|al)$/i.test(M[i - 1])) i--;
+  const P = CHASSE[g.police], li = g.maj ? 1.12 : CORPS[g.police][1], u = s => g.maj ? s.toUpperCase() : s, taille = (s, max) => Math.floor(Math.min(max, l / Math.max(.3, large(u(s), P) * 1.04)) * 10) / 10;
+  const pre = M.slice(0, i).join(' '), nom = M.slice(i).join(' '), x = taille(pre, g.petit), y = taille(nom, g.grand);
+  const s = (t, z) => `<span style="display:block;white-space:nowrap;font-size:${z}cqw">${esc(t)}</span>`;
+  return { h: ((pre ? x : 0) + (nom ? y : 0)) * li, html: `<span class="au" style="color:${c};font-family:${famille(g.police)};line-height:${li}${g.maj ? ';text-transform:uppercase' : ''}">${pre ? s(pre, x) : ''}${nom ? s(nom, y) : ''}</span>` };
+};
+const famille = p => p === 'sans' ? 'var(--texte);font-weight:700' : p === 'titre' ? 'var(--titre);font-weight:400' : `${p},var(--titre);font-weight:400`;
 function couvMaison(m, b, at, tag, h) {
   b = { ...b, titre: String(b.titre || '').replace(/ (?=[:;!?»])/g, '\u00a0').replace(/[^\s-]+-[^\s-]+(?![^\s]*-)/g, w => w.length < 11 ? w.replace('-', '-\u2060') : w) }; // pas de ligne qui commence par « : », pas de « là- / haut »
   m = habille(m, b);
   const t = m.texte, l = 100 - t.gauche - t.droite, n = (b.titre || '').length, mot = Math.max(1, ...String(b.titre).split(/\s+|-(?!\u2060)/).map(x => x.length));
   // Corps du titre : le plus grand qui tienne dans la place prévue
-  const place = (t.h || t.max || 88) - (m.ecart || 5) - (b.auteurs?.[0]?.length > (m.mesure ? 16 : 18) ? 19 : 10) - (m.trait ? 18 : 0); let corps = Math.min(m.corps || 15, l / mot / .72);
+  const grand = m.nomme && nomEnGrand(b.auteurs?.[0], l, m.nomme, m.auteur);
+  const place = (t.h || t.max || 88) - (m.ecart || 5) - (grand ? grand.h : b.auteurs?.[0]?.length > (m.mesure ? 16 : 18) ? 19 : 10) - (m.regles ? 6 : 0) - (m.trait ? 18 : 0); let corps = Math.min(m.corps || 15, l / mot / .72);
   while (corps > 4.5 && Math.ceil(n * 1.12 * corps * .57 / l) * corps * (m.ligne || 1.08) > Math.min(place, m.corps ? place : n > 24 ? 46 : 34)) corps -= .3;
-  corps = m.mesure ? corpsTitre(b.titre, l, place, m.police) : corps.toFixed(1);
-  const T = `<span class="t" style="font-size:${corps}cqw;color:${m.titre}${m.sans ? ';font-family:var(--texte);font-weight:700' : m.police ? `;font-family:${m.police},var(--titre);line-height:${CORPS[m.police][1]}${m.police === 'didot' ? ';-webkit-text-stroke:.022em' : ''}` : ''}${m.mesure ? ';text-wrap:balance' : ''}${m.ligne ? ';padding-bottom:.18em;line-height:' + m.ligne : ''}">${esc(b.titre)}</span>`, A = `<span class="au" style="color:${m.auteur}${m.trait ? `;padding-bottom:3cqw;border-bottom:1.4cqw solid ${m.trait}` : ''}">${esc(b.auteurs?.[0] || '')}</span>`;
+  corps = m.mesure ? corpsTitre(m.maj ? b.titre.toUpperCase() : b.titre, l, place, m.police, m.corps) : corps.toFixed(1);
+  const T = `<span class="t" style="font-size:${corps}cqw;color:${m.titre}${m.sans ? ';font-family:var(--texte);font-weight:700' : m.police ? `;font-family:${famille(m.police)};line-height:${CORPS[m.police][1]}${m.police === 'didot' ? ';-webkit-text-stroke:.022em' : ''}` : ''}${m.mesure ? ';text-wrap:balance' : ''}${m.maj ? ';text-transform:uppercase' : ''}${m.ligne ? ';padding-bottom:.18em;line-height:' + m.ligne : ''}">${esc(b.titre)}</span>`, A = grand ? grand.html : `<span class="au" style="color:${m.auteur}${m.trait ? `;padding-bottom:3cqw;border-bottom:1.4cqw solid ${m.trait}` : ''}${m.regles ? `;align-self:center;padding:1.6cqw 4cqw;border-block:.9cqw solid ${m.auteur}` : ''}">${esc(b.auteurs?.[0] || '')}</span>`;
   return `<${tag} class="couv m" lang="fr" style="--c:${m.fond};--f:${m.titre}" ${at}><svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">${m.decor(h, b, m)}</svg><span class="tx" style="top:${t.haut}cqw;left:${t.gauche}cqw;right:${t.droite}cqw;text-align:${t.al};gap:${m.ecart || 5}cqw${t.h ? `;height:${t.h}cqw;justify-content:center` : ''}">${m.inverse ? T + A : A + T}</span></${tag}>`;
 }
 /* Autres collections sans dessin attitré : couverture libre */
