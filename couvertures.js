@@ -35,7 +35,7 @@ const MAISONS = {
   seuil: { nom: 'Seuil', re: /\bseuil\b/, fond: BLANC, titre: NUIT, auteur: ROUGE, texte: centre(26, { gauche: 14, droite: 14, max: 98 }), dos: [ROUGE, BLANC, BLANC], decor: () => filet(5, ROUGE, 6) + signe(ROUGE) },
   minuit: { nom: 'Éditions de Minuit', re: /\bminuit\b/, fond: BLANC, titre: KLEIN, auteur: NUIT, texte: centre(19, { max: 106 }), ecart: 22, dos: [KLEIN, BLANC, BLANC], decor: () => filet(5, KLEIN, 1.2) + signe(KLEIN) },
   actessud: { nom: 'Actes Sud', re: /\bactes sud\b/, fond: DRAGEE, titre: NUIT, auteur: ROUGE, texte: centre(10, { gauche: 8, droite: 8, max: 45 }), dos: ['#FF9EC4', NUIT, ROUGE], decor: h => image(h, 9, 60, 82, 81) },
-  flammarion: { nom: 'Flammarion', re: /\bflammarion\b/, fond: BLANC, titre: ROUGE, auteur: NUIT, texte: { haut: 16, gauche: 11, droite: 8, al: 'left' }, dos: [BLANC, ROUGE, ROUGE], decor: () => `<path d="M11 130h78" stroke="${ROUGE}" stroke-width="1.4"/><path d="M11 10h14" stroke="${NUIT}" stroke-width="2.4"/>` },
+  flammarion: { nom: 'Flammarion', re: /\bflammarion\b/, fond: '#FFF0C2', titre: ROUGE, auteur: '#9E1B14', mesure: true, police: 'sans', corps: 12.5, ecart: 3, plume: 'titre', texte: { haut: 44, gauche: 10, droite: 11, al: 'right', max: 74 }, dos: ['#FFF0C2', ROUGE, '#9E1B14'], decor: () => signe(ROUGE) },
   albinmichel: { nom: 'Albin Michel', re: /\balbin michel\b/, fond: BLANC, titre: NUIT, auteur: ROUGE, texte: centre(26, { gauche: 14, droite: 14, max: 98 }), dos: [BLANC, NUIT, ROUGE], decor: () => filet(8, ROUGE, .9) + signe(NUIT) + [[8, 8], [92, 8], [8, 142], [92, 142]].map(([x, y]) => `<rect x="${x - 3}" y="${y - 3}" width="6" height="6" fill="${NUIT}"/>`).join('') },
   stock: { nom: 'Stock', re: /\bstock\b/, fond: NUIT, titre: CIEL, auteur: BLANC, texte: { haut: 24, gauche: 12, droite: 11, al: 'right' }, dos: [NUIT, CIEL, CIEL], decor: () => '' },
   laffont: { nom: 'Robert Laffont', re: /\blaffont\b/, fond: BLANC, titre: NUIT, auteur: ROUGE, texte: { haut: 92, gauche: 10, droite: 8, al: 'left', max: 53 }, dos: ['#FF8A1F', NUIT, BLANC], decor: h => image(h, 0, 0, 100, 84) + `<rect y="84" width="100" height="2.4" fill="${ROUGE}"/>` },
@@ -75,6 +75,8 @@ const TOTEMS = [
   ['#FFF0B8', ROUGE, NUIT, NUIT, ROUGE],
   ['#E6EDD3', '#4C7A28', '#C8502A', '#3B611D', '#B5431A']
 ];
+/* Folio : les deux couleurs de l'illustration, puis celle de l'auteur, qui en reprend une (assombrie si elle est trop claire sur le blanc) */
+const FOLIOS = [[KLEIN, ROSE, KLEIN], [ROUGE, JAUNE, ROUGE], [VERT, ORANGE, VERT], [ORANGE, KLEIN, '#B85200'], [NUIT, CIEL, '#1C6DB5'], [VIOLET, JAUNE, VIOLET]];
 /* Librio : une palette par illustration [fond, forme 1, forme 2, titre, auteur et filets], dans l'ordre des motifs */
 const DUOS = [
   ['#0F4C81', '#4FB3E3', '#F08A24', '#D4660A', '#0F4C81'],
@@ -93,7 +95,7 @@ const POCHES = {
   totem: { nom: 'Totem', re: /\btotem\b/, fond: BLANC, mesure: true, police: 'anton', maj: true, corps: 10.5, ecart: 2.5, nomme: { police: 'anton', petit: 9, grand: 17, maj: true }, variante: h => { const [ciel, x, y, auteur, titre] = TOTEMS[h % TOTEMS.length]; return { ciel, x, y, auteur, titre, dos: [ciel, auteur, titre] }; }, texte: { haut: 11, gauche: 11, droite: 10, al: 'right', max: 53 }, decor: (h, b, m) => `<rect x="4" y="4" width="92" height="142" fill="${m.ciel}"/>` + motif(h, m.x, m.y, 4, 67, 92, 79, 'xMidYMid slice') + coins(4, 4, 92, 142, BLANC) + `<circle cx="83" cy="132" r="7" fill="${BLANC}" stroke="${m.auteur}" stroke-width="1.8"/><circle cx="83" cy="132" r="2.6" fill="${m.titre}"/>` },
   folioessais: { nom: 'Folio Essais', re: /\bfolio (essais|histoire|actuel|documents|biographies)\b/, fond: BLANC, titre: ROUGE, auteur: NUIT, sans: true, texte: { haut: 12, gauche: 10, droite: 8, al: 'left', max: 62 }, dos: [BLANC, ROUGE, ROUGE], decor: h => image(h, 10, 82, 44, 44) + plage(138, 12, ROUGE) },
   folioclassique: { nom: 'Folio Classique', re: /\bfolio ?(classique|plus|theatre)|\bfolioplus/, fond: BLANC, titre: NUIT, auteur: NUIT, texte: centre(10, { gauche: 8, droite: 8, max: 46 }), dos: [BLANC, NUIT, ORANGE], decor: h => image(h, 0, 58, 100, 76) + `<path d="M34 142h32" stroke="${NUIT}" stroke-width="2.4"/>` },
-  folio: { nom: 'Folio', re: /\bfolio\b/, fond: BLANC, titre: NUIT, auteur: NUIT, texte: { haut: 11, gauche: 9, droite: 8, al: 'left', max: 50 }, dos: [BLANC, NUIT, ROSE], decor: h => { const [x, y] = tire([[KLEIN, ROSE], [ROUGE, JAUNE], [VERT, ORANGE], [ORANGE, KLEIN], [NUIT, CIEL], [VIOLET, JAUNE]], h); return motif(h, x, y, 4, 60, 92, 90); } },
+  folio: { nom: 'Folio', re: /\bfolio\b/, fond: BLANC, titre: NUIT, borne: true, variante: h => ({ auteur: tire(FOLIOS, h)[2] }), texte: { haut: 11, gauche: 9, droite: 8, al: 'left', max: 50 }, dos: [BLANC, NUIT, ROSE], decor: h => { const [x, y] = tire(FOLIOS, h); return motif(h, x, y, 4, 60, 92, 90); } },
   livredepoche: { nom: 'Le Livre de Poche', re: /\blivre de poche\b|librairie generale francaise|\blgf\b/, fond: BLANC, titre: ROUGE, auteur: NUIT, texte: centre(9, { h: 38, gauche: 8, droite: 8 }), dos: [ROUGE, BLANC, JAUNE], decor: h => image(h, -.5, 52, 101, 67, [ROUGE, BLANC]) + `<ellipse cx="85" cy="135" rx="6.2" ry="9.4" fill="${ROUGE}"/>` },
   pocket: { nom: 'Pocket', re: /\bpocket\b|\bpkj\b/, variante: h => { const [c, f] = tire([[KLEIN, BLANC], [JAUNE, NUIT], [VERT, BLANC], [ROUGE, BLANC], [NUIT, BLANC]], h); return { fond: c, titre: f, auteur: f, dos: [c, f, f] }; }, texte: { haut: 15, gauche: 8, droite: 18, al: 'left', h: 46 }, decor: (h, b, m) => image(h * 5 + 1 >>> 0, 0, 0, 100, 150, m.fond) + `<path d="M0 10h88v56H0z" fill="${m.fond}"/><path d="M88 10h5v56h-5z" fill="${BLANC}"/>` },
   jailu: { nom: 'J’ai lu', re: /^(?!.*\blibrio\b).*\bj ai lu\b/, fond: NUIT, titre: BLANC, auteur: ROSE, texte: { haut: 99, gauche: 9, droite: 8, al: 'left', max: 46 }, dos: [NUIT, BLANC, ROUGE], decor: h => image(h, 0, 0, 100, 100, ROUGE) + `<path d="M0 96L100 80v12L0 108z" fill="${ROUGE}"/><path d="M0 100L100 84v66H0z" fill="${NUIT}"/>` },
@@ -123,8 +125,9 @@ const corpsTitre = (titre, l, place, police, plafond) => {
 };
 /* Dessin complet : papier, décor, texte (auteur puis titre, comme sur la plupart des couvertures françaises) */
 /* Nom de l'auteur mis en avant : prénoms en petit, nom en grand (les particules restent avec le nom) */
+const PARTICULE = /^(de|du|des|la|le|von|van|der|den|di|da|del|el|al)$/i;
 const nomEnGrand = (a, l, g, c) => {
-  const M = String(a || '').split(/\s+/).filter(Boolean); let i = Math.max(0, M.length - 1); while (i > 1 && /^(de|du|des|la|le|von|van|der|den|di|da|del|el|al)$/i.test(M[i - 1])) i--;
+  const M = String(a || '').split(/\s+/).filter(Boolean); let i = Math.max(0, M.length - 1); while (i > 1 && PARTICULE.test(M[i - 1])) i--;
   const P = CHASSE[g.police], li = g.maj ? 1.12 : CORPS[g.police][1], u = s => g.maj ? s.toUpperCase() : s, taille = (s, max) => Math.floor(Math.min(max, l / Math.max(.3, large(u(s), P) * 1.04)) * 10) / 10;
   const pre = M.slice(0, i).join(' '), nom = M.slice(i).join(' '), x = taille(pre, g.petit), y = taille(nom, g.grand);
   const s = (t, z) => `<span style="display:block;white-space:nowrap;font-size:${z}cqw">${esc(t)}</span>`;
@@ -137,19 +140,19 @@ function couvMaison(m, b, at, tag, h) {
   const t = m.texte, l = 100 - t.gauche - t.droite, n = (b.titre || '').length, mot = Math.max(1, ...String(b.titre).split(/\s+|-(?!\u2060)/).map(x => x.length));
   // Corps du titre : le plus grand qui tienne dans la place prévue
   const grand = m.nomme && nomEnGrand(b.auteurs?.[0], l, m.nomme, m.auteur);
-  const place = (t.h || t.max || 88) - (m.ecart || 5) - (grand ? grand.h : b.auteurs?.[0]?.length > (m.mesure ? 16 : 18) ? 19 : 10) - (m.regles ? 6 : 0) - (m.trait ? 18 : 0); let corps = Math.min(m.corps || 15, l / mot / .72);
+  const place = m.pied ? t.max : (t.h || t.max || 88) - (m.ecart || 5) - (grand ? grand.h : b.auteurs?.[0]?.length > (m.mesure ? 16 : 18) ? 19 : 10) - (m.regles ? 6 : 0) - (m.trait ? 18 : 0); let corps = Math.min(m.corps || 15, l / mot / .72);
   while (corps > 4.5 && Math.ceil(n * 1.12 * corps * .57 / l) * corps * (m.ligne || 1.08) > Math.min(place, m.corps ? place : n > 24 ? 46 : 34)) corps -= .3;
-  corps = m.mesure ? corpsTitre(m.maj ? b.titre.toUpperCase() : b.titre, l, place, m.police, m.corps) : corps.toFixed(1);
-  const T = `<span class="t" style="font-size:${corps}cqw;color:${m.titre}${m.sans ? ';font-family:var(--texte);font-weight:700' : m.police ? `;font-family:${famille(m.police)};line-height:${CORPS[m.police][1]}${m.police === 'didot' ? ';-webkit-text-stroke:.022em' : ''}` : ''}${m.mesure ? ';text-wrap:balance' : ''}${m.maj ? ';text-transform:uppercase' : ''}${m.ligne ? ';padding-bottom:.18em;line-height:' + m.ligne : ''}">${esc(b.titre)}</span>`, A = grand ? grand.html : `<span class="au" style="color:${m.auteur}${m.trait ? `;padding-bottom:3cqw;border-bottom:1.4cqw solid ${m.trait}` : ''}${m.regles ? `;align-self:center;padding:1.6cqw 4cqw;border-block:.9cqw solid ${m.auteur}` : ''}">${esc(b.auteurs?.[0] || '')}</span>`;
-  return `<${tag} class="couv m" lang="fr" style="--c:${m.fond};--f:${m.titre}" ${at}><svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">${m.decor(h, b, m)}</svg><span class="tx" style="top:${t.haut}cqw;left:${t.gauche}cqw;right:${t.droite}cqw;text-align:${t.al};gap:${m.ecart || 5}cqw${t.h ? `;height:${t.h}cqw;justify-content:center` : ''}">${m.inverse ? T + A : A + T}</span></${tag}>`;
+  corps = m.mesure ? corpsTitre(m.maj ? b.titre.toUpperCase() : b.titre, l, place, m.police, m.corps) : m.borne ? Math.min(corps, corpsTitre(b.titre, l, place)).toFixed(1) : corps.toFixed(1);
+  const T = `<span class="t" style="font-size:${corps}cqw;color:${m.titre}${m.sans ? ';font-family:var(--texte);font-weight:700' : m.police ? `;font-family:${famille(m.police)};line-height:${CORPS[m.police][1]}${m.police === 'didot' ? ';-webkit-text-stroke:.022em' : ''}` : ''}${m.mesure ? ';text-wrap:balance' : ''}${m.maj ? ';text-transform:uppercase' : ''}${m.ligne ? ';padding-bottom:.18em;line-height:' + m.ligne : ''}">${esc(b.titre)}</span>`, A = grand ? grand.html : `<span class="au" style="color:${m.auteur}${m.plume ? `;font-family:${famille(m.plume)}` : ''}${m.pied ? `;font-size:${Math.min(7.6, l / Math.max(1, large(b.auteurs?.[0] || '', CHASSE.sans) * 1.04)).toFixed(1)}cqw;white-space:nowrap` : ''}${m.trait ? `;padding-bottom:3cqw;border-bottom:1.4cqw solid ${m.trait}` : ''}${m.regles ? `;align-self:center;padding:1.6cqw 4cqw;border-block:.9cqw solid ${m.auteur}` : ''}">${esc(b.auteurs?.[0] || '')}</span>`;
+  return `<${tag} class="couv m" lang="fr" style="--c:${m.fond};--f:${m.titre}" ${at}><svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">${m.decor(h, b, m)}</svg><span class="tx" style="top:${t.haut}cqw;left:${t.gauche}cqw;right:${t.droite}cqw;text-align:${t.al};gap:${m.ecart || 5}cqw${t.h ? `;height:${t.h}cqw;justify-content:center` : m.pied ? ';bottom:5.5cqw;justify-content:space-between' : ''}">${m.inverse || m.pied ? T + A : A + T}</span></${tag}>`;
 }
 /* Autres collections sans dessin attitré : couverture libre */
 const HORS = /\bgarnier\b|\bchamps\b|\bpoche\b|\bjeunesse\b|\bjunior\b|\bbouquins\b|\bbd\b|bande dessinee|\bfrance loisirs\b|grand livre du mois/;
 const PAR_TITRE = new Map(Object.entries(EDITEURS).flatMap(([k, t]) => t.map(x => [x, k])));
-/* Choisi à la main ('libre' = motif libre, 'edition' = ignorer la saga), sinon la saga, sinon l'édition */
+/* Choisi à la main ('libre' = motif libre, 'edition' = ignorer la saga), sinon la saga, sinon l'édition, sinon le genre */
 function maisonDe(b) {
   if (b.dessin === 'libre') return null;
-  return COLLECTIONS[b.dessin] || b.dessin !== 'edition' && SAGAS[sagaDe(b)] || editionDe(b);
+  return COLLECTIONS[b.dessin] || b.dessin !== 'edition' && SAGAS[sagaDe(b)] || editionDe(b) || genreDe(b);
 }
 function editionDe(b) {
   if (b.genre === 'bd' || b.genre === 'manga') return null;
