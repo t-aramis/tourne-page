@@ -9,6 +9,7 @@ const BROCHES = [[/\bgallmeister\b/, 21], [/\bbragelonne\b|\bxo\b/, 24]];
 function hauteurCm(b) {
   const f = b.format, ed = [COLLECTIONS[b.dessin], editionDe(b)].find(x => LES_POCHES.has(x) || LES_MAISONS.has(x)), vraie = b.haut > 18 && b.haut <= 45 ? b.haut : 0;
   if (b.genre === 'manga') return POCHE;
+  const an = maisonDe(b); if (an?.ancien) return b.haut >= 10 && b.haut <= 45 ? b.haut : an.cm; // livres anciens : leur vraie hauteur, sinon celle du modèle
   if (f === 'album' || b.genre === 'bd' || b.genre === 'comics') return f === 'poche' ? POCHE : vraie || 27 + hache(norme(b.auteurs?.[0] || b.titre) + 'h') % 100 / 20;
   if (LES_POCHES.has(ed) && ed !== POCHES.serienoire) return ed.cm || POCHE;
   const cm = !ed ? BROCHES.find(([re]) => re.test(norme(b.editeur)))?.[1] || BROCHE : ed.grand && b.pages > 350 ? ed.grand : ed.cm;

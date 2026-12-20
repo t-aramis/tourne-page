@@ -172,3 +172,4 @@ html.glisse,html.glisse *{cursor:grabbing!important}html.glisse{overscroll-behav
 .couv.primee.basse>svg,.couv.primee.basse .tx{transform:translateY(-40cqw)}
 .couv.primee.pied .tx{bottom:44cqw!important}.couv.primee.pied .au{background:var(--c);padding:1.5cqw 0}
 #choix>*{scroll-margin-top:64px}.arrive{animation:arrive .45s ease-out backwards}@keyframes arrive{from{opacity:0;transform:translateY(26px)}}
+

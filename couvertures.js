@@ -54,6 +54,9 @@ const MAISONS = {
   olivier: { nom: 'L’Olivier', cm: 22, re: /\bl olivier\b(?! orban)|^olivier$/, fond: BLANC, titre: NUIT, auteur: NUIT, texte: centre(12, { gauche: 8, droite: 8, max: 49 }), decor: () => olivier(NUIT, VERT) }
 };
 /* Collections de poche et collections célèbres, reconnues avant les maisons d'édition */
+/* Babel : fond sombre de l'illustration et ses deux couleurs ; logo = triangle en bas à droite */
+const BABELS = [[NUIT, '#2B3A8F', '#C2A45A'], ['#1E4D3A', '#4C7A55', '#D9C38A'], ['#3B1F2B', '#7A3A3A', '#D7A86E'], ['#22304A', '#5C6F8F', '#C9B79C'], ['#2E2440', '#6B4F8F', '#E0B7A0'], ['#3A2A1A', '#8A5A2B', '#E3C98F']];
+const logoBabel = c => `<path d="M88.5 126.5l6 11H82.5z" fill="${c}"/><path d="M83.2 140.3h10.6" stroke="${c}" stroke-width="1.3"/>`;
 const PRUNE = '#9B1D5A', ROSE = '#FF9EC4', ORANGE = '#FF8A1F', LILAS = '#C9A9FF', ARGENT = '#CFCBE6', VIOLET = '#6B3FA0';
 const tire = (T, h) => T[(h >>> 7) % T.length];
 const plage = (y, ht, c) => `<rect y="${y}" width="100" height="${ht}" fill="${c}"/>`;
@@ -109,8 +112,9 @@ const POCHES = {
   classiquesjaunes: { nom: 'Classiques jaunes', re: /\bclassiques? jaunes?\b|\b(garnier|bordas|dunod)\b.* classiques garnier\b|^classiques garnier ?$/, fond: JAUNE, titre: '#C01A12', auteur: NUIT, mesure: true, corps: 10.6, ecart: 3, texte: { haut: 20, gauche: 13, droite: 6, al: 'left', max: 92 }, decor: () => `<rect x="13" y="126" width="13" height="13" fill="#C01A12"/><path d="M30 129.8h26M30 135.2h18" stroke="${NUIT}" stroke-width="1.5"/>` },
   jailu: { nom: 'J’ai lu', re: /^(?!.*\blibrio\b).*\bj ai lu\b/, fond: NUIT, titre: BLANC, auteur: ROSE, texte: { haut: 99, gauche: 9, droite: 8, al: 'left', max: 46 }, decor: h => image(h, 0, 0, 100, 100, ROUGE) + `<path d="M0 96L100 80v12L0 108z" fill="${ROUGE}"/><path d="M0 100L100 84v66H0z" fill="${NUIT}"/>` },
   dixhuit: { nom: '10/18', re: /\b10 18\b/, variante: h => { const [c, p, t] = tire([[JAUNE, ROUGE, NUIT], [ROSE, KLEIN, NUIT], [CIEL, ROUGE, NUIT], [ORANGE, NUIT, NUIT], [LILAS, ORANGE, NUIT]], h); return { fond: c, titre: t, auteur: t, point: p }; }, sans: true, corps: 18, texte: { haut: 10, gauche: 9, droite: 7, al: 'left', max: 54 }, decor: (h, b, m) => trame(m.point) },
-  points: { nom: 'Points', re: /\bpoints\b/, fond: BLANC, titre: NUIT, auteur: ROUGE, texte: { haut: 97, gauche: 10, droite: 8, al: 'left', max: 47 }, decor: h => image(h, 8, 8, 84, 82) },
-  babel: { nom: 'Babel', re: /\bbabel\b/, tranche: { fond: BLANC, titre: NUIT, auteur: NUIT, triangle: NUIT }, variante: h => { const [c, p, t] = tire([[JAUNE, NUIT, NUIT], [ROUGE, PALE, BLANC], [VERT, ROSE, BLANC], [CIEL, KLEIN, NUIT], [ORANGE, PALE, NUIT], [LILAS, NUIT, NUIT]], h); return { fond: c, titre: t, auteur: t, point: p }; }, texte: centre(16, { h: 46, gauche: 17, droite: 17 }), decor: (h, b, m) => motif(h, m.point, m.fond, 0, 0, 100, 150, 'xMidYMax slice') + `<rect x="10" y="11" width="80" height="56" fill="${m.fond}" stroke="${m.point}" stroke-width="1.6"/><circle cx="50" cy="133" r="10.5" fill="${m.fond}"/><path d="M50 126l6.6 11.4H43.4z" fill="${m.titre}"/>` },
+  points: { nom: 'Points', re: /\bpoints\b/, sans: true, fond: BLANC, titre: NUIT, auteur: ROUGE, texte: { haut: 97, gauche: 10, droite: 8, al: 'left', max: 47 }, decor: h => image(h, 8, 8, 84, 82) },
+  babelnoir: { nom: 'Babel noir', re: /\bbabel noir\b/, fond: NUIT, sans: true, tranche: { fond: BLANC, titre: NUIT, auteur: ROUGE, triangle: ROUGE }, titre: BLANC, auteur: ROUGE, mesure: true, corps: 9, ecart: 3, nomme: { police: 'sans', petit: 13, grand: 15, maj: true }, variante: h => { const [x, y] = tire([[KLEIN, CIEL], ['#2B3A8F', ARGENT], [VIOLET, LILAS], ['#0B4F6C', CIEL]], h); return { x, y }; }, texte: { haut: 10, gauche: 11, droite: 12, al: 'left', max: 58 }, decor: (h, b, m) => motif(h, m.x, m.y, 0, 78, 100, 72, 'xMidYMax slice') + `<rect x="2.6" y="2.6" width="94.8" height="144.8" fill="none" stroke="${ROUGE}" stroke-width="5.2"/>` + logoBabel(ROUGE) },
+  babel: { nom: 'Babel', re: /\bbabel\b/, sans: true, tranche: { fond: BLANC, titre: NUIT, auteur: NUIT, triangle: NUIT }, titre: BLANC, auteur: BLANC, mesure: true, corps: 9, ecart: 2.6, nomme: { police: 'sans', petit: 7.2, grand: 7.2, maj: true }, variante: h => { const [fond, x, y] = tire(BABELS, h); return { fond, x, y }; }, texte: { haut: 84, gauche: 45, droite: 6, al: 'left', max: 38 }, decor: (h, b, m) => motif(h, m.x, m.y, -10, -5, 120, 160, 'xMidYMid slice') + `<defs><linearGradient id="bb${h}" x1="0" y1="0" x2=".55" y2="1"><stop offset=".42" stop-color="${m.fond}" stop-opacity="0"/><stop offset=".78" stop-color="${m.fond}" stop-opacity=".9"/></linearGradient></defs><rect width="100" height="150" fill="url(#bb${h})"/>` + logoBabel(BLANC) },
   gf: { nom: 'GF', re: /\bgf\b|\bgarnier flammarion\b/, variante: h => { const c = tire([KLEIN, VERT, ORANGE, ROUGE, VIOLET, ROSE], h); return { fond: c }; }, tranche: { fond: BLANC }, filets: m => [[0, 8, m.fond]], titre: NUIT, auteur: NUIT, texte: centre(13, { gauche: 13, droite: 13, max: 44 }), decor: h => `<rect x="6" y="6" width="88" height="138" fill="${BLANC}"/>` + image(h, 12, 59, 76, 79) },
   imaginaire: { nom: 'L’Imaginaire', re: /gallimard.*\bl imaginaire\b/, fond: BLANC, auteur: NUIT, variante: h => { const c = tire([KLEIN, ROUGE, VERT, VIOLET, '#B4470F', '#B0307A'], h); return { titre: c, sans: h % 3 === 0 }; }, corps: 20, ligne: .92, texte: { haut: 20, gauche: 9, droite: 7, al: 'left', max: 112 }, decor: () => '' },
   poesie: { nom: 'Poésie Gallimard', re: /gallimard.*\bpoesie\b/, fond: BLANC, titre: PRUNE, auteur: NUIT, texte: centre(14, { gauche: 8, droite: 8, max: 46 }), decor: h => [[CIEL, KLEIN], [ROSE, ROUGE], [PALE, ORANGE], [LILAS, VIOLET]].map(([c, p], i) => `<rect x="${i * 25}" y="84" width="25" height="38" fill="${c}"/>` + motif(h, p, c, i * 25, 84, 25, 38, 'xMidYMid slice')).join('') },
@@ -120,7 +124,24 @@ const POCHES = {
   librio: { nom: 'Librio', re: /\blibrio\b/, fond: BLANC, mesure: true, police: 'anton', maj: true, corps: 16, ecart: 4.5, regles: true, variante: h => { const [haut, x, y, titre, auteur] = DUOS[h % DUOS.length]; return { haut, x, y, titre, auteur }; }, texte: centre(98, { h: 48, gauche: 8, droite: 8 }), decor: (h, b, m) => `<rect width="100" height="97" fill="${m.haut}"/>` + motif(h, m.x, m.y, 0, 0, 100, 97, 'xMidYMid slice') + `<path d="M32 97.5L50 80L68 97.5z" fill="${BLANC}"/><path d="M44.5 92.6h11" stroke="${m.titre}" stroke-width="1.8"/>` },
   quarto: { nom: 'Quarto', cm: 20.5, re: /\bquarto\b/, fond: BLANC, titre: NUIT, auteur: ROUGE, mesure: true, police: 'sans', corps: 9.5, ecart: 4, nomme: { police: 'titre', petit: 8, grand: 18 }, texte: { haut: 6, gauche: 9, droite: 8, al: 'left', max: 55 }, decor: h => `<rect y="62" width="100" height="88" fill="${NUIT}"/>` + motif(h, ARGENT, GRIS, 0, 62, 100, 88, 'xMidYMid slice') + `<rect x="56" y="134" width="44" height="9" fill="${BLANC}"/><path d="M61 138.5h15" stroke="${ROUGE}" stroke-width="1.8"/><path d="M79 138.5h15" stroke="${NUIT}" stroke-width="1.8"/>` }
 };
-const COLLECTIONS = { ...POCHES, ...MAISONS };
+/* Livres anciens, sans édition particulière : reliure d'une couleur, avec « dorures » d'une seconde couleur (cadre, étiquette du titre, nerfs de la tranche).
+   Grand format ou poche. Choisis à la main, ou d'office pour une édition d'avant 1950 dont la maison n'a pas de dessin ; la couleur se choisit depuis la fiche */
+/* tons = [couleur du livre, dorures et étiquette, texte de l'étiquette] */
+const TONS_ANCIENS = [[ROUGE, JAUNE, '#7A1030'], [KLEIN, JAUNE, NUIT], [VERT, JAUNE, '#063D2A'], [VIOLET, ROSE, NUIT], [NUIT, ORANGE, NUIT], ['#A85518', PALE, '#5A2A08']];
+const ancienVariante = (h, b) => { const p = TONS_ANCIENS[(b.couleur ?? h >>> 5) % TONS_ANCIENS.length]; return { p, fond: p[0], titre: p[2], auteur: p[2], tranche: { titre: p[1], auteur: p[1] } }; };
+const coinsDores = (a, c) => [[a, a], [100 - a, a], [a, 150 - a], [100 - a, 150 - a]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="${c}"/>`).join('');
+const ANCIENS = {
+  ancien: { nom: 'Livre ancien relié', ancien: true, cm: 22, inverse: true, mesure: true, corps: 11, ecart: 3, tons: TONS_ANCIENS, variante: ancienVariante,
+    filets: m => [[8, 1.6, m.p[1]], [12, 1.6, m.p[1]], [28, 1.6, m.p[1]], [32, 1.6, m.p[1]]],
+    texte: centre(27, { h: 46, gauche: 18, droite: 18 }),
+    decor: (h, b, m) => `<rect x="6" y="6" width="88" height="138" rx="9" fill="none" stroke="${m.p[1]}" stroke-width="1.7"/><rect x="10" y="10" width="80" height="130" rx="6.5" fill="none" stroke="${m.p[1]}" stroke-width=".8"/>` + coinsDores(15.5, m.p[1]) + `<rect x="14" y="23" width="72" height="54" rx="10" fill="${m.p[1]}"/>` },
+  ancienpoche: { nom: 'Livre ancien de poche', ancien: true, cm: 17, inverse: true, mesure: true, corps: 11, ecart: 3, tons: TONS_ANCIENS, variante: ancienVariante,
+    filets: m => [[7, 1.5, m.p[1]], [11, 1.5, m.p[1]]],
+    texte: centre(24, { h: 46, gauche: 17, droite: 17 }),
+    decor: (h, b, m) => `<rect x="6" y="6" width="88" height="138" rx="9" fill="none" stroke="${m.p[1]}" stroke-width="1.7"/>` + coinsDores(12.5, m.p[1]) + `<rect x="13" y="20" width="74" height="54" rx="10" fill="${m.p[1]}"/>` }
+};
+const ancienDe = b => { const an = +(String(b.annee || '').match(/\d{4}/)?.[0] || 0); return an > 1400 && an < 1950 && !['bd', 'manga', 'comics'].includes(b.genre) ? b.format === 'poche' || b.haut >= 10 && b.haut <= 18 ? ANCIENS.ancienpoche : ANCIENS.ancien : null; };
+const COLLECTIONS = { ...POCHES, ...MAISONS, ...ANCIENS };
 const habille = (m, b) => m.variante ? { ...m, ...m.variante(hache(norme(b.titre) + 'm'), b) } : m;
 /* Largeur de chaque lettre dans chaque police de titre (en 1/80 de corps), pour que les titres des sagas tiennent dans la place prévue */
 const CHASSE = {"sans": ":;DYXj\\7??HR;H9LXBPTVTULUU:;RRRMs\\Y\\]US^^:RYSk`aWaZXS^\\sYZT?L?RGTPUPUQBUS78P7gSSUUBL@RPhPTLC:CR;", "titre": "7<FSSdi5KKSS;:;ISSSSSSSSSS;;KSKJce\\]cZXccDUeVjeaZaaW[ecvcaZKIKKKKPVMWMEQY@A^@pYSXWNIHYUrSULKKKX;", "didot": "?;EMLk_4AACU5B::QJPPOQRIPP:<RWRGb_\\T_[W[`A<aWl^\\S]XLX_]t_ZX?R?KJ=KOFSH=MS:6Q:iSNRPDD=SMbLNHK4KU?", "cinzel": "79@QP^d3EEBI5A5EWBTPUOUOSU55JIIHr\\YaeVSfhBB`TohiWj_QXe]q][XDEDOKNWSZ_PN]_?>YOhaaR`XLS[ViWVTA8AK7", "anton": "65EOHxM4::G?6<5CK=KKKKKKKK67=<=JhJIIJDCJK5HIC_KJIJIHCII\\JGD<C<I@<JKJKJ9KK68J7`KKKK?I;KH[HHB>4>J6"};
@@ -172,10 +193,10 @@ const bandeau = P => {
 /* Autres collections sans dessin attitré : couverture libre */
 const HORS = /\bgarnier\b|\bchamps\b|\bpoche\b|\bjeunesse\b|\bjunior\b|\bbouquins\b|\bbd\b|bande dessinee|\bfrance loisirs\b|grand livre du mois/;
 const PAR_TITRE = new Map(Object.entries(EDITEURS).flatMap(([k, t]) => t.map(x => [x, k])));
-/* Choisi à la main ('libre' = motif libre, 'edition' = ignorer la saga), sinon la saga, sinon l'édition, sinon le genre */
+/* Choisi à la main ('libre' = motif libre, 'edition' = ignorer la saga), sinon la saga, sinon l'édition, sinon un livre ancien (édition d'avant 1950), sinon le genre */
 function maisonDe(b) {
   if (b.dessin === 'libre') return null; if (b.dessin === 'folioclassique') return POCHES.folio; // ancien nom, réuni avec Folio
-  return COLLECTIONS[b.dessin] || b.dessin !== 'edition' && SAGAS[sagaDe(b)] || editionDe(b) || genreDe(b);
+  return COLLECTIONS[b.dessin] || b.dessin !== 'edition' && SAGAS[sagaDe(b)] || editionDe(b) || ancienDe(b) || genreDe(b);
 }
 function refDe(b) {
   const s = PAR_TITRE.has(b.titre) && SELECTION.find(x => x.titre === b.titre), n = Sources.norme(b.auteurs?.[0]).split(' ').pop();
@@ -183,7 +204,7 @@ function refDe(b) {
 }
 /* L'édition à chercher à la BnF pour que la notice corresponde à la couverture affichée : celle de la fiche, sinon l'édition de référence.
    va(notice) = cette notice convient-elle ? ; chez = l'éditeur, en mots de recherche */
-const CHEZ = { livredepoche: 'librairie generale francaise', dixhuit: '10 18', jailu: 'j ai lu', gf: 'flammarion', babel: 'actes sud', points: 'points', totem: 'gallmeister', ecoledesloisirs: 'ecole des loisirs', champion: 'champion', classiquesjaunes: 'garnier', librio: 'librio', pocket: 'pocket', pol: 'p o l', lattes: 'lattes' };
+const CHEZ = { livredepoche: 'librairie generale francaise', dixhuit: '10 18', jailu: 'j ai lu', gf: 'flammarion', babel: 'actes sud', points: 'points', totem: 'gallmeister', ecoledesloisirs: 'ecole des loisirs', champion: 'champion', classiquesjaunes: 'garnier', librio: 'librio', pocket: 'pocket', babelnoir: 'actes sud', pol: 'p o l', lattes: 'lattes' };
 const nomMaison = e => Sources.norme(e).replace(/\b(editions?|ed|librairie|maison|les|le|la|l|de|du|d)\b/g, ' ').replace(/ +/g, ' ').trim();
 function editionVoulue(b) {
   if (['bd', 'manga', 'comics'].includes(b.genre)) return null;
