@@ -472,7 +472,7 @@ A.supprime = (v, id) => { const reste = L(id).statut !== 'hors' && garde(id), o 
 A.citation = (v, id) => { const t = $('#cit').value.trim(); if (!t) return; majLivre(id, { citations: [...(L(id).citations || []), t.replace(/^[«"“]\s*|\s*[»"”]$/g, '').slice(0, 1500)] }); document.activeElement?.blur(); maj(); }; A.oteCit = (v, id) => { majLivre(id, { citations: L(id).citations.filter((_, i) => i !== +v) }); maj(); };
 A.oteSeance = (v, id) => { const o = ote('seances', id); maj(); info('Séance retirée.', 'Annuler', () => { enreg('seances', o); maj(); }); };
 const prendFichier = (acc, fn) => { const i = document.createElement('input'); i.type = 'file'; i.accept = acc; i.onchange = () => i.files[0] && fn(i.files[0]); i.click(); };
-const RANG = ['livredepoche', 'folio', 'foliojunior', 'points', 'pocket', 'babel', 'jailu', 'dixhuit', 'gf', 'folioclassique', 'foliopolicier', 'folioessais', 'totem', 'librio', 'quarto', 'imaginaire', 'poesie', 'serienoire', 'pleiade', 'ecoledesloisirs'];
+const RANG = ['livredepoche', 'folio', 'foliojunior', 'points', 'pocket', 'babel', 'jailu', 'dixhuit', 'gf', 'classiquesjaunes', 'champion', 'foliopolicier', 'folioessais', 'totem', 'librio', 'quarto', 'imaginaire', 'poesie', 'serienoire', 'pleiade', 'ecoledesloisirs'];
 W.couverture = id => {
   const b = L(id), auto = maisonDe({ ...b, dessin: undefined }), lib = { ...b, dessin: 'libre' }, s = sagaDe(b), act = COLLECTIONS[b.dessin] || ['edition', 'libre'].includes(b.dessin) ? b.dessin : '', ed = editionDe(b), ge = genreDe(b), m = maisonDe(b), S = sagasDe(b).filter(k => k !== s);
   const c = (k, x, n, s) => `<div class="liv"><button class="choisir dessin" aria-pressed="${act === k}" data-a="dessin" data-i="${id}" data-v="${k}" aria-label="${esc(n)}">${couv(x)}</button><b>${n}</b>${s ? `<span class="doux">${s}</span>` : ''}</div>`;
@@ -619,6 +619,6 @@ document.addEventListener('submit', e => e.preventDefault());
 addEventListener('online', () => Synchro.lance());
 
 (async () => {
-  theme(); await Base.ouvre(); if (!Synchro.c) purgeHors(); for (const b of livres()) { const N = (b.auteurs || []).map(recolle); if (N.some((n, i) => n !== b.auteurs[i])) majLivre(b.id, { auteurs: N }); } pret = true; affiche(); tic(); Synchro.lance(); if (E.livres.size) navigator.storage?.persist?.().catch(() => { });
+  theme(); await Base.ouvre(); if (!Synchro.c) purgeHors(); for (const b of livres()) { if (b.dessin === 'folioclassique') majLivre(b.id, { dessin: 'folio' }); const N = (b.auteurs || []).map(recolle); if (N.some((n, i) => n !== b.auteurs[i])) majLivre(b.id, { auteurs: N }); } pret = true; affiche(); tic(); Synchro.lance(); if (E.livres.size) navigator.storage?.persist?.().catch(() => { });
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { });
 })();
