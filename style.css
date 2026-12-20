@@ -177,3 +177,4 @@ html.glisse,html.glisse *{cursor:grabbing!important}html.glisse{overscroll-behav
 /* Bouton toujours visible en bas à droite (Réorganiser, Terminer) ; au téléphone, au-dessus du bouton + */
 .bt.flotte{position:fixed;right:24px;bottom:24px;z-index:6;box-shadow:0 6px 18px #16165c4d}#res:has(.flotte){padding-bottom:72px}
 @media(max-width:899px){.bt.flotte{right:16px;bottom:calc(152px + env(safe-area-inset-bottom))}}
+.tranche em.tete{padding:0;top:0;left:0;right:0;width:auto;transform:none;border-radius:2px 2px 0 0;overflow:hidden}.tranche em.tete svg,.dos em.tete svg{display:block;width:100%;height:100%}.dos em.tete{padding:0;position:absolute;top:0;bottom:0;right:0;width:36px;border-radius:0 2px 2px 0;overflow:hidden}.dos em.tete svg{transform:rotate(90deg) scale(1.6)}

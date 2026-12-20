@@ -6,7 +6,8 @@
    police = didot (fine), cinzel (capitales antiques) ou anton (étroite) ; sans ce réglage, la police de l'application
    fond, titre, plume = couleurs du fond, du titre et de l'auteur
    decor = formes SVG dans un cadre de 100 sur 150 ; le texte occupe le haut, le dessin commence vers 60
-   Pour ajouter une saga, copie un bloc et donne-lui un nouveau nom. */
+   Pour ajouter une saga, copie un bloc et donne-lui un nouveau nom.
+   parAuteur = visuel d'un auteur : titres: /^/ le donne à tous ses livres. */
 'use strict';
 const SAGAS = (() => {
   const F = (d, c, x = '') => `<path d="${d}" fill="${c}" ${x}/>`, T = (d, c, e = 2, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
@@ -56,9 +57,22 @@ const SAGAS = (() => {
     fondation: { nom: 'Fondation', auteur: /\basimov\b/, titres: /\bfondation\b|\bfoundation\b/, police: 'anton', fond: '#1B1046', titre: BLANC, plume: JAUNE,
       decor: () => [[ORANGE, 0], [CIEL, 2.094], [ROSE, 4.189]].map(([c, p]) => N(12, i => { const a = p + i * .3, r = 10 + i * 3.2; return R((50 + Math.cos(a) * r).toFixed(1), (106 + Math.sin(a) * r * .92).toFixed(1), (4.6 - i * .27).toFixed(1), c); })).join('') + R(50, 106, 8, JAUNE) },
     robots: { nom: 'Le Cycle des robots', auteur: /\basimov\b/, titres: /\brobots?\b|cavernes d acier|feux du soleil|caves of steel|naked sun/, fond: '#BFE8D4', titre: NUIT, plume: VERT,
-      decor: () => T('M50 84V70', NUIT, 3) + R(50, 68, 4.5, ROUGE) + C(14, 100, 72, 12, NUIT, 4) + C(21, 82, 58, 48, KLEIN, 9) + C(28, 92, 44, 17, NUIT, 8.5) + R(39, 100.5, 5.5, JAUNE) + R(61, 100.5, 5.5, JAUNE) + N(4, i => C(35 + i * 8, 117, 5, 6, CIEL, 1)) + C(41, 130, 18, 8, NUIT) + F('M8 151Q10 137 26 137H74Q90 137 92 151z', KLEIN) }
+      decor: () => T('M50 84V70', NUIT, 3) + R(50, 68, 4.5, ROUGE) + C(14, 100, 72, 12, NUIT, 4) + C(21, 82, 58, 48, KLEIN, 9) + C(28, 92, 44, 17, NUIT, 8.5) + R(39, 100.5, 5.5, JAUNE) + R(61, 100.5, 5.5, JAUNE) + N(4, i => C(35 + i * 8, 117, 5, 6, CIEL, 1)) + C(41, 130, 18, 8, NUIT) + F('M8 151Q10 137 26 137H74Q90 137 92 151z', KLEIN) },
+    /* Auteurs : un seul visuel pour tous leurs livres (parAuteur) */
+    nothomb: { nom: 'Amélie Nothomb', parAuteur: true, auteur: /\bnothomb\b/, titres: /^/, police: 'didot', fond: '#34344F', titre: BLANC, plume: ROUGE, corps: 11,
+      nomme: { police: 'sans', petit: 8, grand: 19, maj: true }, texte: centre(7, { gauche: 7, droite: 7, max: 60 }),
+      decor: () => F('M12 151C14 128 30 120 50 120S86 128 88 151z', NUIT) + C(44, 110, 12, 14, '#F3D3DB', 5) + O(50, 100, 15, 17, '#F3D3DB') + O(50, 112, 3.8, 1.5, ROUGE) + F('M33 86C33 66 41 60 50 60S67 66 67 86z', NUIT) + F('M8 88C8 80 30 78 50 78S92 80 92 88C92 95 72 92 50 92S8 95 8 88z', NUIT) },
+    christie: { nom: 'Agatha Christie', parAuteur: true, auteur: /\bagatha christie\b|\bchristie agatha\b|\bmary westmacott\b/, titres: /^/, fond: JAUNE, titre: NUIT, plume: ROUGE,
+      decor: () => N(5, i => N(4, j => R(14 + j * 24 + (i % 2) * 12, 70 + i * 18, 1.6, '#E0A800'))) + T('M64 124L82 142', NUIT, 9) + R(46, 106, 27, NUIT) + R(46, 106, 20, PALE) + F('M46 92q8 12 8 18a8 8 0 0 1 -16 0q0 -6 8 -18z', ROUGE) },
+    king: { nom: 'Stephen King', parAuteur: true, auteur: /\bstephen king\b|\bking stephen\b|\brichard bachman\b/, titres: /^/, police: 'anton', maj: true, fond: '#140B22', titre: BLANC, plume: ROUGE,
+      nomme: { police: 'anton', petit: 8, grand: 22, maj: true }, texte: centre(8, { gauche: 8, droite: 8, max: 64 }), corps: 9.5,
+      decor: () => R(74, 88, 13, ROUGE) + T('M14 132V104M14 114l-8 -8M14 110l7 -9M21 101l4 -3', '#3A2752', 2.4) + F('M36 140V112l15 -13l15 13V140z', '#3A2752') + F('M33 113l18 -16l18 16', 'none', 'stroke="#3A2752" stroke-width="3" stroke-linejoin="round"') + C(47, 118, 8, 9, JAUNE, 1) + F('M0 151V138Q30 130 56 138T100 136V151z', '#0A0512') },
+    verne: { nom: 'Jules Verne', parAuteur: true, auteur: /\bjules verne\b|\bverne jules\b/, titres: /^/, fond: ROUGE, titre: JAUNE, plume: PALE, filets: () => [[6, 1.4, JAUNE], [10, 1.4, JAUNE]],
+      decor: () => C(5, 5, 90, 140, 'none', 7).replace('/>', ` stroke="${JAUNE}" stroke-width="1.6"/>`) + R(50, 112, 25, NUIT) + T('M25 112h50M28 99h44M28 125h44', JAUNE, 1.3) + O(50, 112, 12, 25, 'none').replace('/>', ` stroke="${JAUNE}" stroke-width="1.3"/>`) + T('M50 87V137', JAUNE, 1.3) + R(79, 70, 7.5, JAUNE) + T('M74 75l3 8M84 75l-3 8', JAUNE, 1) + C(76, 82.5, 6, 4, JAUNE, 1) },
+    simenon: { nom: 'Georges Simenon', parAuteur: true, auteur: /\bsimenon\b/, titres: /^/, sans: true, fond: '#1E2433', titre: BLANC, plume: JAUNE,
+      decor: () => N(9, i => T(`M${8 + i * 11} ${64 + (i * 7) % 14}l-5 12`, CIEL, 1, 'opacity=".45"')) + F('M64 151V90h36v61z', '#121725') + N(3, i => C(70 + (i % 2) * 14, 98 + i * 14, 8, 7, i === 1 ? JAUNE : '#2B3247', 1)) + R(30, 86, 15, JAUNE, ).replace('/>', ' opacity=".22"/>') + R(30, 86, 5.5, JAUNE) + C(24, 78, 12, 4, '#0B0E17', 2) + T('M30 92V140', '#0B0E17', 3) + F('M0 151V140H100V151z', '#121725') + O(30, 145, 12, 2.6, JAUNE).replace('/>', ' opacity=".35"/>') }
   };
-  for (const m of Object.values(S)) Object.assign(m, { mesure: true, texte: centre(9, { gauche: 8, droite: 8, max: 49 }), auteur_: m.auteur, auteur: m.plume });
+  for (const m of Object.values(S)) Object.assign(m, { mesure: true, texte: m.texte || centre(9, { gauche: 8, droite: 8, max: 49 }), auteur_: m.auteur, auteur: m.plume });
   return S;
 })();
 Object.assign(COLLECTIONS, SAGAS);
