@@ -2,15 +2,18 @@
 'use strict';
 
 /* ---------- étagères ---------- */
-/* Hauteur du livre en centimètres : celle de la notice BnF si on la connaît, sinon celle de la collection ou de la maison, sinon celle du format ou du genre */
+/* Hauteur du livre en centimètres. Tous les poches ont la même ; les brochés ont celle de leur maison, ou celle de la notice BnF si elle s'en écarte nettement */
+const POCHE = 17.8, BROCHE = 22, LES_POCHES = new Set(Object.values(POCHES)), LES_MAISONS = new Set(Object.values(MAISONS));
+/* Maisons sans couverture dessinée */
+const BROCHES = [[/\bgallmeister\b/, 21], [/\bbragelonne\b|\bxo\b/, 24]];
 function hauteurCm(b) {
-  if (b.haut >= 10 && b.haut <= 45) return b.haut;
-  const s = hache(norme(b.titre) + 'h') % 100 / 100, f = b.format, ed = (b.editeur && editionDe(b)) || COLLECTIONS[b.dessin] || editionDe(b), poche = Object.values(POCHES).includes(ed), cm = ed?.cm || (poche ? 17.8 : 0);
-  if (b.genre === 'manga') return 18;
-  if (f === 'album' || b.genre === 'bd') return f === 'poche' ? 18 : 27 + s * 5;
-  if (f === 'poche' && !(poche && ed !== POCHES.serienoire)) return 17.8;
-  if (f === 'grand' && cm < 18.3) return 21 + s * 2;
-  return cm || 20.5 + s * 2.5;
+  const f = b.format, ed = [COLLECTIONS[b.dessin], editionDe(b)].find(x => LES_POCHES.has(x) || LES_MAISONS.has(x)), vraie = b.haut > 18 && b.haut <= 45 ? b.haut : 0;
+  if (b.genre === 'manga') return POCHE;
+  if (f === 'album' || b.genre === 'bd') return f === 'poche' ? POCHE : vraie || 27 + hache(norme(b.auteurs?.[0] || b.titre) + 'h') % 100 / 20;
+  if (LES_POCHES.has(ed) && ed !== POCHES.serienoire) return ed.cm || POCHE;
+  const cm = !ed ? BROCHES.find(([re]) => re.test(norme(b.editeur)))?.[1] || BROCHE : ed.grand && b.pages > 350 ? ed.grand : ed.cm;
+  if ((f === 'poche' || (b.haut >= 10 && b.haut <= 18)) && !(cm <= 19)) return POCHE;
+  return vraie && Math.abs(vraie - cm) > 1 ? vraie : cm;
 }
 /* La même, en pourcentage de la hauteur d'étagère : proportionnelle jusqu'à 23 cm, puis resserrée pour que les albums tiennent */
 const hauteurTranche = b => { const h = hauteurCm(b); return h <= 23 ? Math.max(52, h * 4.12) : Math.min(100, 94.8 + (h - 23) * .6); };

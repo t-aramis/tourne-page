@@ -104,7 +104,7 @@ const Sources = (() => {
     if (!tome && !part && serie?.t?.[0] && !norme(titre).includes(norme(serie.t[0]).slice(0, 12)) && /^\d+$/.test(serie.v?.[0] || '')) titre = titre + ` (${serie.t[0].replace(/\.$/, '')}, ${serie.v[0]})`;
     return {
       titre, sousTitre: (t.e || []).filter(x => !/^\[|^roman$|texte int/i.test(x)).slice(0, 1).join(''), auteurs, annee: +an || 0, editeur, collection, pages, isbn, prix, resume, langue,
-      haut: cm >= 10 && cm <= 45 ? cm : 0, format: /poche|folio|points|j'ai lu|pocket|babel|10-18/i.test(collection + ' ' + editeur) || (cm && cm <= 19 && !/bande/i.test(formes)) ? 'poche' : cm ? 'grand' : '',
+      haut: cm >= 10 && cm <= 45 ? cm : 0, format: /poche|folio|points|j'ai lu|pocket|babel|10-18/i.test(collection + ' ' + editeur) || (cm && cm <= 18 && !/bande/i.test(formes)) ? 'poche' : cm ? 'grand' : '',
       genre: genreDe({ cadre, dewey, formes, sujets, collection, editeur, texte: resume, titre }), critique: /\(critique\)/.test(dewey) || cadre === '800',
       ark, gros: /feryane|vue d.?[œo]e?il|voir de pr[èe]s|gabelire|grands caract/i.test(editeur + ' ' + titre), club: /france loisirs|grand livre du mois|noyelles/i.test(editeur), source: 'BnF'
     };
