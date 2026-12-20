@@ -56,6 +56,7 @@ Fais quand même une sauvegarde de temps en temps : **Réglages**, puis **Sauveg
 - `donnees.js` : les livres utilisés pour les conseils, les prix littéraires, les repères de la pile. Une ligne par élément. Les nouveaux prix s’ajoutent tout seuls : l’application lit une fois par jour la page « Prix littéraires » de l’année sur Wikipédia en français.
 - `sagas.js` : le visuel unique de chaque saga (Harry Potter, Dune, Fondation…) et les titres auxquels il s'applique. Une saga de plus = un bloc de plus.
 - `etageres.js` : la vue étagères et l'ordre personnalisé de la bibliothèque.
+- `bd.js` : les visuels des grandes séries de bande dessinée (Lucky Luke, Tintin, Astérix…).
 - `genres.js` : la couverture de chaque genre, pour les livres sans édition dessinée et hors des sagas.
 - `themes.js` : les thèmes des grilles de bingo et les livres suggérés pour chacun. Une ligne par thème.
 - `couvertures.js` : le dessin de chaque maison d'édition et de chaque collection de poche (papier, cadre, couleurs et place du texte, décor). Ce sont des clins d'œil simplifiés, sans logo. Une maison de plus = un bloc de plus.

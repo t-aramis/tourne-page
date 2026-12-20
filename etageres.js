@@ -9,7 +9,7 @@ const BROCHES = [[/\bgallmeister\b/, 21], [/\bbragelonne\b|\bxo\b/, 24]];
 function hauteurCm(b) {
   const f = b.format, ed = [COLLECTIONS[b.dessin], editionDe(b)].find(x => LES_POCHES.has(x) || LES_MAISONS.has(x)), vraie = b.haut > 18 && b.haut <= 45 ? b.haut : 0;
   if (b.genre === 'manga') return POCHE;
-  if (f === 'album' || b.genre === 'bd') return f === 'poche' ? POCHE : vraie || 27 + hache(norme(b.auteurs?.[0] || b.titre) + 'h') % 100 / 20;
+  if (f === 'album' || b.genre === 'bd' || b.genre === 'comics') return f === 'poche' ? POCHE : vraie || 27 + hache(norme(b.auteurs?.[0] || b.titre) + 'h') % 100 / 20;
   if (LES_POCHES.has(ed) && ed !== POCHES.serienoire) return ed.cm || POCHE;
   const cm = !ed ? BROCHES.find(([re]) => re.test(norme(b.editeur)))?.[1] || BROCHE : ed.grand && b.pages > 350 ? ed.grand : ed.cm;
   if ((f === 'poche' || (b.haut >= 10 && b.haut <= 18)) && !(cm <= 19)) return POCHE;
@@ -19,14 +19,14 @@ function hauteurCm(b) {
 const hauteurTranche = b => { const h = hauteurCm(b); return h <= 23 ? Math.max(52, h * 4.12) : Math.min(100, 94.8 + (h - 23) * .6); };
 /* Dimensions, en pixels : les livres ont la taille de ceux de la pile de l'accueil (h = hauteur d'étagère, k = pixels par centimètre d'épaisseur, j = vide au-dessus, p = planche) */
 const petitEcran = matchMedia('(max-width:560px)');
-const meuble = () => petitEcran.matches ? { h: 265, k: 15, j: 12, p: 9 } : { h: 325, k: 17, j: 16, p: 11 };
-const styleMeuble = () => Object.entries(meuble()).map(([k, v]) => `--${k}:${v}px`).join(';');
+const meuble = () => petitEcran.matches ? { h: 310, k: 17, j: 12, p: 9, min: 23 } : { h: 325, k: 17, j: 16, p: 11, min: 16 }; // min = largeur minimale d'une tranche, plus grande au téléphone pour que le titre se lise
+const styleMeuble = () => Object.entries(meuble()).filter(([k]) => k !== 'min').map(([k, v]) => `--${k}:${v}px`).join(';');
 petitEcran.addEventListener?.('change', () => affiche());
 /* Le plus grand corps qui fasse tenir le titre sur la tranche, avec l'auteur (nom complet si possible, sinon nom de famille) quand il reste de la place */
 const interT = p => p === 'anton' ? 1.18 : 1.1; // interligne sur la tranche
 const nomFamille = a => { const M = a.split(' '); let i = M.length - 1; while (i > 1 && PARTICULE.test(M[i - 1])) i--; return M.slice(i).join(' ').replace(/^de (?=\S)/i, ''); };
 function texteTranche(b, l, h, d, bords) {
-  const complet = (b.auteurs?.[0] || '').replace(/\s*\(.*?\)/g, ''), noms = [...new Set([complet, nomFamille(complet)])].filter(Boolean).map(n => [n, large(d.majA ? n.toUpperCase() : n, CHASSE[d.pa]) * 1.02]), P = CHASSE[d.pt], li = interT(d.pt), w = l - 4, L = h - bords, M = String((d.maj ? b.titre.toUpperCase() : b.titre) || '').split(' ').map(m => large(m, P) * 1.04), esp = large(' ', P);
+  const complet = (b.auteurs?.[0] || '').replace(/\s*\(.*?\)/g, ''), noms = [...new Set([complet, nomFamille(complet)])].filter(Boolean).map(n => [n, large(d.majA ? n.toUpperCase() : n, CHASSE[d.pa]) * 1.02]), P = CHASSE[d.pt], li = interT(d.pt), w = l - 4, L = h - bords, M = String((d.maj ? (d.texte || b.titre).toUpperCase() : d.texte || b.titre) || '').split(' ').map(m => large(m, P) * 1.04), esp = large(' ', P);
   const lignes = c => { let k = 1, x = 0; for (const m of M) { if (m * c > L) return 99; if (x && (x + m) * c > L) { k++; x = 0; } x += m + esp; } return k; };
   let seul = null;
   for (let c = Math.min(22, w * .72); c >= 9.5; c -= .5) {
@@ -40,9 +40,10 @@ function texteTranche(b, l, h, d, bords) {
   }
   return seul || { c: 11, k: 1 };
 }
+/* Le texte est composé à l'horizontale puis tourné d'un quart de tour : l'écriture verticale s'affiche mal sur certains téléphones */
 function tranche(b, at, m) {
-  const cm = epaisseur(b.pages), d = dosDe(b), h = Math.round(hauteurTranche(b) * m.h / 100), l = Math.round(Math.max(16, cm * m.k)), ov = d.ovale ? Math.min(13, l * .42) : 0, bas = d.filets.reduce((x, f) => Math.max(x, f[0] + f[1]), 3) + 10, haut = ov ? Math.round(ov * 1.5) + 22 : bas, t = texteTranche(b, l, h, d, haut + bas);
-  return `<span class="place ${b.statut === 'encours' ? 'lecture' : ''}" data-o="${b.id}"><button class="tranche" style="--c:${d.fond};width:${l}px;height:${h}px" ${at} data-info="${esc(b.titre)}, ${esc(auteur(b))}" aria-label="${esc(b.titre)}, ${esc(auteur(b))}">${d.filets.map(([y, e, c]) => `<i style="top:${y}px;height:${e}px;background:${c}"></i><i style="bottom:${y}px;height:${e}px;background:${c}"></i>`).join('')}${ov ? `<em style="background:${d.ovale};width:${ov.toFixed(1)}px;height:${(ov * 1.5).toFixed(1)}px"></em>` : ''}<span class="${t.pos || ''}" style="padding:${bas}px 0 ${haut}px"><b class="${t.k === 1 ? 'une' : ''}" style="font-size:${t.c}px;color:${d.titre};font-family:${famille(d.pt)};line-height:${interT(d.pt)}${d.maj ? ';text-transform:uppercase' : ''}">${esc(b.titre)}</b>${t.pos ? `<small style="font-size:${t.p.toFixed(1)}px;color:${d.auteur};font-family:${famille(d.pa)}${d.majA ? ';text-transform:uppercase' : ''}">${esc(t.nom)}</small>` : ''}</span></button></span>`;
+  const cm = epaisseur(b.pages), d = dosDe(b), h = Math.round(hauteurTranche(b) * m.h / 100), l = Math.round(Math.max(m.min, cm * m.k)), ov = d.ovale ? Math.min(13, l * .42) : 0, bas = d.filets.reduce((x, f) => Math.max(x, f[0] + f[1]), 3) + 10, haut = ov ? Math.round(ov * 1.5) + 22 : bas, t = texteTranche(b, l, h, d, haut + bas);
+  return `<span class="place ${b.statut === 'encours' ? 'lecture' : ''}" data-o="${b.id}"><button class="tranche" style="--c:${d.fond};width:${l}px;height:${h}px" ${at} data-info="${esc(titreAuteur(b, '\n'))}" aria-label="${esc(titreAuteur(b))}">${d.filets.map(([y, e, c]) => `<i style="top:${y}px;height:${e}px;background:${c}"></i><i style="bottom:${y}px;height:${e}px;background:${c}"></i>`).join('')}${ov ? `<em style="background:${d.ovale};width:${ov.toFixed(1)}px;height:${(ov * 1.5).toFixed(1)}px"></em>` : ''}<span class="texte ${t.pos || ''}" style="width:${h}px;height:${l}px;top:${h}px;padding:0 ${haut}px 0 ${bas}px"><b class="${t.k === 1 ? 'une' : ''}" style="font-size:${t.c}px;color:${d.titre};font-family:${famille(d.pt)};line-height:${interT(d.pt)}${d.maj ? ';text-transform:uppercase' : ''}">${esc(d.texte || b.titre)}</b>${t.pos ? `<small style="font-size:${t.p.toFixed(1)}px;color:${d.auteur};font-family:${famille(d.pa)}${d.majA ? ';text-transform:uppercase' : ''}">${esc(t.nom)}</small>` : ''}</span></button></span>`;
 }
 const etageres = (S, at) => { const m = meuble(); return `<div class="etageres" style="${styleMeuble()}"><div class="rangs">${S.map(b => tranche(b, at(b), m)).join('')}</div></div>`; };
 

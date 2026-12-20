@@ -130,7 +130,7 @@ const corpsTitre = (titre, l, place, police, plafond) => {
 const dosDe = b => {
   const m0 = maisonDe(b); if (!m0) { const [c, f] = teinte(b); return { fond: c, titre: f, auteur: f, pt: 'titre', pa: 'sans', filets: [] }; }
   const m = habille(m0, b), t = m.tranche || {};
-  return { fond: t.fond || m.ciel || m.fond, titre: t.titre || m.titre, auteur: t.auteur || m.auteur, pt: m.sans ? 'sans' : m.police || 'titre', pa: m.nomme?.police || m.policeA || 'sans', maj: !!m.maj, majA: !!m.nomme?.maj, filets: m.filets?.(m) || [], ovale: m.ovale || '' };
+  return { fond: t.fond || m.ciel || m.fond, titre: t.titre || m.titre, auteur: t.auteur || m.auteur, pt: m.sans ? 'sans' : m.police || 'titre', pa: m.nomme?.police || m.policeA || 'sans', maj: !!m.maj, majA: !!m.nomme?.maj, filets: m.filets?.(m) || [], ovale: m.ovale || '', texte: m.bd ? titreDos(b, m) : '' };
 };
 /* Dessin complet : papier, décor, texte (auteur puis titre, comme sur la plupart des couvertures françaises) */
 /* Nom de l'auteur mis en avant : prénoms en petit, nom en grand (les particules restent avec le nom) */
@@ -144,6 +144,7 @@ const nomEnGrand = (a, l, g, c) => {
 };
 const famille = p => p === 'sans' ? 'var(--texte);font-weight:700' : p === 'titre' ? 'var(--titre);font-weight:400' : `${p},var(--titre);font-weight:400`;
 function couvMaison(m, b, at, tag, h, bande = '') {
+  if (m.bd) return couvBD(habille(m, b), b, at, tag, h, bande); // bandes dessinées : mise en page d'album (bd.js)
   b = { ...b, titre: String(b.titre || '').replace(/ (?=[:;!?»])/g, '\u00a0').replace(/[^\s-]+-[^\s-]+(?![^\s]*-)/g, w => w.length < 11 ? w.replace('-', '-\u2060') : w) }; // pas de ligne qui commence par « : », pas de « là- / haut »
   m = habille(m, b);
   const t = m.texte, l = 100 - t.gauche - t.droite, n = (b.titre || '').length, mot = Math.max(1, ...String(b.titre).split(/\s+|-(?!\u2060)/).map(x => x.length));
@@ -170,7 +171,7 @@ function maisonDe(b) {
   return COLLECTIONS[b.dessin] || b.dessin !== 'edition' && SAGAS[sagaDe(b)] || editionDe(b) || genreDe(b);
 }
 function editionDe(b) {
-  if (b.genre === 'bd' || b.genre === 'manga') return null;
+  if (['bd', 'manga', 'comics'].includes(b.genre)) return null;
   const e = Sources.norme(b.editeur), c = e + ' ' + Sources.norme(b.collection);
   if (!e) { // éditeur inconnu : celui de l'édition d'origine, si le livre fait partie de la sélection
     const s = PAR_TITRE.has(b.titre) && SELECTION.find(x => x.titre === b.titre), n = Sources.norme(b.auteurs?.[0]).split(' ').pop();

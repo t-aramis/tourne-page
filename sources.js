@@ -42,10 +42,12 @@ const Sources = (() => {
     [/harlequin|romance|new romance|&h/i, 'romance'], [/th[ée][âa]tre/i, 'theatre'], [/po[ée]sie/i, 'poesie']
   ];
   const MANGA_ED = /gl[ée]nat manga|pika|kana\b|ki-oon|kurokawa|kaz[ée]|crunchyroll|delcourt.?tonkam|soleil manga|doki-doki|panini manga|akata|shonen/i;
+  const COMICS_ED = /urban comics|panini comics|\bcomics\b|contrebande|\bmarvel\b|\bdc (comics|univers|rebirth|infinite|essentiels|classiques|deluxe|renaissance|black label)|\bvertigo\b|bliss editions|hicomics|akileos/i, HEROS = /\b(batman|superman|spider[- ]?man|x-men|avengers|wonder woman|deadpool|wolverine|daredevil|justice league|walking dead|watchmen|hellboy|iron man|captain america|joker|the boys|sandman)\b/i;
+  const comics = b => COMICS_ED.test((b.collection || '') + ' ' + (b.editeur || '')) || HEROS.test(b.titre || '');
   function genreDe({ cadre, dewey, formes, sujets, collection, editeur, texte, annee, titre }) {
     const c = String(cadre || '').trim(), col = collection || '', T = (texte || '') + ' ' + (titre || '');
     const bd = c === '805' || /bandes? dessin[ée]es?|romans? graphiques?|mangas?/i.test(formes) || /^741\.5/.test(dewey);
-    if (bd) return MANGA_ED.test(col + ' ' + editeur) || /manga/i.test(formes) ? 'manga' : 'bd';
+    if (bd) return MANGA_ED.test(col + ' ' + editeur) || /manga/i.test(formes) ? 'manga' : comics({ titre, collection, editeur }) ? 'comics' : 'bd';
     for (const [re, g] of COLLEC) if (re.test(col)) return g;
     if (c === '809' || c === '829' || /albums|jeunesse/i.test(formes)) return 'jeunesse';
     if (c === '802' || c === '822' || /^842/.test(dewey) || /th[ée][âa]tre/i.test(formes)) return 'theatre';
@@ -82,7 +84,7 @@ const Sources = (() => {
     const num = t.h?.[0], part = t.i?.[0];
     const tome = num?.match(/\d+(?:-\d+)?/)?.[0], serie = F[461]?.[0];
     if (part && part.length > 3 && part.length < 90) titre = `${part} (${titre}${tome ? ', ' + tome : ''})`; else if (tome) titre += ', tome ' + tome;
-    const pers = ['700', '701', '702'].flatMap(k => (F[k] || []).map(x => ({ nom: [x.b?.[0], x.a?.[0]].filter(Boolean).join(' '), r: x[4] || [], c: (x.c || []).join(' ') }))).filter(x => x.nom);
+    const pers = ['700', '701', '702'].flatMap(k => (F[k] || []).map(x => ({ nom: [x.b?.[0], x.a?.[0]].filter(Boolean).join(' ').replace(/(^|\s)([dlDL])['’]\s+(?=\S)/g, '$1$2’'), r: x[4] || [], c: (x.c || []).join(' ') }))).filter(x => x.nom);
     const role = (...r) => pers.filter(x => x.r.some(y => r.includes(y)));
     let aut = [...role('070', '690'), ...pers.filter(x => /auteur/i.test(x.c))];
     if (aut.length) aut = [...aut, ...role('440').slice(0, 2).filter(x => !/trad/i.test(x.c))]; else aut = role('100', '010', '205', '440', '340').slice(0, 2);
@@ -117,7 +119,7 @@ const Sources = (() => {
   const bnf = async (q, n, signal, ms) => lisBnf(await charge(BNF + n + '&query=' + encodeURIComponent(q), signal, ms));
 
   /* ---------- Open Library ---------- */
-  const SUJETS = [[/manga/i, 'manga'], [/comic|graphic novel|bandes? dessin/i, 'bd'], [/science.?fiction|dystop/i, 'sf'], [/fantasy|magic|wizard|horror/i, 'fantasy'], [/detective|mystery|thriller|crime|suspense|polici/i, 'polar'], [/historical fiction/i, 'histo'], [/juvenile|young adult|children|jeunesse/i, 'jeunesse'], [/love stories|romance/i, 'romance'], [/biograph|memoir/i, 'bio'], [/short stories|nouvelles/i, 'nouvelles'], [/poetry|poésie/i, 'poesie'], [/drama|théâtre/i, 'theatre'], [/fiction|roman/i, 'roman'], [/history|histoire/i, 'histoire'], [/psycholog|self-help/i, 'psycho'], [/science/i, 'sciences'], [/cook|cuisine/i, 'pratique']];
+  const SUJETS = [[/manga/i, 'manga'], [/marvel|dc comics|superhero/i, 'comics'], [/comic|graphic novel|bandes? dessin/i, 'bd'], [/science.?fiction|dystop/i, 'sf'], [/fantasy|magic|wizard|horror/i, 'fantasy'], [/detective|mystery|thriller|crime|suspense|polici/i, 'polar'], [/historical fiction/i, 'histo'], [/juvenile|young adult|children|jeunesse/i, 'jeunesse'], [/love stories|romance/i, 'romance'], [/biograph|memoir/i, 'bio'], [/short stories|nouvelles/i, 'nouvelles'], [/poetry|poésie/i, 'poesie'], [/drama|théâtre/i, 'theatre'], [/fiction|roman/i, 'roman'], [/history|histoire/i, 'histoire'], [/psycholog|self-help/i, 'psycho'], [/science/i, 'sciences'], [/cook|cuisine/i, 'pratique']];
   const genreOL = s => { const j = (s || []).slice(0, 40).join(' | '); return SUJETS.find(([re]) => re.test(j))?.[1] || ''; };
   const OL = 'https://openlibrary.org/search.json?lang=fr&fields=key,title,author_name,first_publish_year,number_of_pages_median,subject,language,editions,editions.title,editions.isbn,editions.publisher,editions.publish_date,editions.language&';
   async function openLibrary(params, signal, n = 12) {
@@ -157,7 +159,7 @@ const Sources = (() => {
   /* ---------- Regroupement et classement ---------- */
   const cleAuteur = b => mots(b.auteurs[0] || '').pop() || '';
   const titreCourt = t => utiles(String(t).replace(/\s*\(.*?\)\s*$/, '').split(/ : /)[0]).join(' ') || norme(t);
-  const tomeDe = b => +(String(b.titre).match(/, tome (\d+)/)?.[1] || 0), dessin = b => b.genre === 'bd' || b.genre === 'manga';
+  const tomeDe = b => +(String(b.titre).match(/, tome (\d+)/)?.[1] || 0), dessin = b => b.genre === 'bd' || b.genre === 'manga' || b.genre === 'comics';
   /* même œuvre = même titre et même auteur ; le « tome 1 » d'un roman ne compte pas, celui d'une BD si */
   const cle = b => titreCourt(dessin(b) ? b.titre : String(b.titre).replace(/, tome 1\b/, '')) + '|' + cleAuteur(b);
   const noteEdition = b => (b.isbn ? 2.5 : 0) + (b.pages && !b.pagesApprox ? 2 : 0) + (b.resume ? 1.5 : 0) + (b.langue === 'fre' ? 2 : b.langue ? -3 : 0) + (b.annee ? Math.min(2, Math.max(0, (b.annee - 1990) / 18)) : 0) - (b.gros ? 5 : 0) - (b.club ? 2 : 0) - (b.critique ? 4 : 0);
@@ -234,7 +236,7 @@ const Sources = (() => {
   async function precise(titre, auteur, genre, signal) {
     const v = variantes(titre), [B, O] = await Promise.allSettled([editions(titre, auteur, signal), openLibrary('title=' + encodeURIComponent(v[0]) + '&author=' + encodeURIComponent(auteur), signal, 3)]);
     if (B.status === 'rejected' && O.status === 'rejected') throw new Error('réseau');
-    const voulu = v.map(t => utiles(t).join(' ')), bd = genre === 'bd' || genre === 'manga', L = (B.value || []).map(b => [b, noteEdition(b) + (voulu.includes(titreCourt(b.titre.replace(/, tome \d+.*$/, ''))) ? 4 : 0) - (genre && bd !== dessin(b) ? 8 : 0)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    const voulu = v.map(t => utiles(t).join(' ')), bd = genre === 'bd' || genre === 'manga' || genre === 'comics', L = (B.value || []).map(b => [b, noteEdition(b) + (voulu.includes(titreCourt(b.titre.replace(/, tome \d+.*$/, ''))) ? 4 : 0) - (genre && bd !== dessin(b) ? 8 : 0)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
     const b = L[0], a = mots(auteur).pop(), o = (O.value || []).find(x => x.auteurs.some(y => mots(y).includes(a))); if (!b && !o) return null;
     const pairs = L.filter(x => !x.gros && dessin(x) === (b ? dessin(b) : false)), r = { ...(b || o) };
     r.resume ||= pairs.find(x => x.resume)?.resume || ''; if (!r.pages) r.pages = pairs.find(x => x.pages)?.pages || o?.pages || 0; if (o?.anneeOeuvre) r.anneeOeuvre = o.anneeOeuvre; return r;
@@ -264,5 +266,5 @@ const Sources = (() => {
     const j = JSON.parse(await charge('https://fr.wikipedia.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&redirects=1&origin=*&page=' + encodeURIComponent('Prix littéraires ' + annee), signal));
     return j.parse ? lisPrix(j.parse.wikitext, annee) : []; // la page de l'année n'existe pas encore
   }
-  return { cherche, parIsbn, editions, precise, nouveautes, prix, _lisPrix: lisPrix, isbn13, norme, utiles, cle, _lisBnf: lisBnf, _regroupe: regroupe };
+  return { comics, cherche, parIsbn, editions, precise, nouveautes, prix, _lisPrix: lisPrix, isbn13, norme, utiles, cle, _lisBnf: lisBnf, _regroupe: regroupe };
 })();

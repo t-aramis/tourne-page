@@ -6,7 +6,7 @@
 
 const GENRES = {
   roman: 'Roman', classique: 'Classique', polar: 'Policier et thriller', sf: 'Science-fiction',
-  fantasy: 'Fantasy et fantastique', bd: 'Bande dessinée', manga: 'Manga', jeunesse: 'Jeunesse et ado',
+  fantasy: 'Fantasy et fantastique', bd: 'Bande dessinée', manga: 'Manga', comics: 'Comics', jeunesse: 'Jeunesse et ado',
   romance: 'Romance', histo: 'Roman historique', nouvelles: 'Nouvelles et contes', theatre: 'Théâtre',
   poesie: 'Poésie', essai: 'Essai et société', histoire: 'Histoire', bio: 'Récit de vie et biographie',
   sciences: 'Sciences et nature', psycho: 'Psycho et développement personnel', pratique: 'Cuisine, loisirs, pratique',
@@ -175,7 +175,7 @@ La Route, en bande dessinée|Manu Larcenet|2024|bd|France|m|fm
 Tintin au Tibet|Hergé|1960|bd|Belgique|c|em
 Le Bleu est une couleur chaude|Jul Maroh|2010|bd|France|m|lm
 Maus|Art Spiegelman|1986|bd|États-Unis|m|amx
-Watchmen|Alan Moore et Dave Gibbons|1987|bd|Royaume-Uni|l|xf
+Watchmen|Alan Moore et Dave Gibbons|1987|comics|Royaume-Uni|l|xf
 Ulysse et Cyrano|Xavier Dorison, Antoine Cristau et Stéphane Servain|2024|bd|France|m|me
 Fullmetal Alchemist, tome 1|Hiromu Arakawa|2001|manga|Japon|c|eqg
 One Piece, tome 1|Eiichirō Oda|1997|manga|Japon|c|req

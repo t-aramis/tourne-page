@@ -35,7 +35,7 @@ epoque|Un livre qui a plus de cent ans|a=-3000-1925|
 epoque|Publié avant ta naissance|a=1900-1965|
 epoque|Paru cette année|a=Y-Y|
 epoque|Paru il y a moins de deux ans|a=Z-Y|
-genre|Une BD ou un roman graphique|g=bd|
+genre|Une BD ou un roman graphique|g=bd,comics|
 genre|Un manga|g=manga|
 genre|Une pièce de théâtre|g=theatre|
 genre|De la poésie|g=poesie|
@@ -70,7 +70,7 @@ forme|Le premier tome d’une série|r=tome 1|Les Fiancés de l’hiver; Hunger 
 forme|Une trilogie à commencer||Hunger Games; Le Problème à trois corps; Les Royaumes du Nord; Au revoir là-haut; Le Pays des autres; Vernon Subutex, tome 1; Le Seigneur des anneaux : La Communauté de l’anneau
 forme|Un roman par lettres||Les Liaisons dangereuses; Une si longue lettre; Dracula; Inconnu à cette adresse~Kathrine Kressmann Taylor; Le Cercle littéraire des amateurs d’épluchures de patates~Mary Ann Shaffer; Lettres persanes~Montesquieu; La Couleur pourpre~Alice Walker
 forme|Un journal intime, vrai ou inventé||Le Journal d’Anne Frank; Le Horla; Des fleurs pour Algernon; Le Journal d’une femme de chambre~Octave Mirbeau; Le Mur invisible
-forme|Un livre avec des images|g=bd,manga|Le Petit Prince; Le Petit Nicolas
+forme|Un livre avec des images|g=bd,manga,comics|Le Petit Prince; Le Petit Nicolas
 forme|Un livre à écouter en audio|t=q;l=m,l|
 forme|Dans une autre langue, même un petit||Charlie et la Chocolaterie; Matilda; La Ferme des animaux; Le Vieil Homme et la Mer; Des souris et des hommes; Harry Potter à l’école des sorciers
 forme|Un roman en vers ou très poétique||Charlotte; Cahier d’un retour au pays natal; Cyrano de Bergerac; Songe à la douceur~Clémentine Beauvais; L’Écume des jours

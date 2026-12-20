@@ -62,6 +62,10 @@ const SAGAS = (() => {
   return S;
 })();
 Object.assign(COLLECTIONS, SAGAS);
-/* Sagas du même auteur (choix possible à la main), et saga du livre d'après son titre */
-const sagasDe = b => { const a = Sources.norme((b.auteurs || []).join(' ; ')); return a ? Object.keys(SAGAS).filter(k => SAGAS[k].auteur_.test(a)) : []; };
-const sagaDe = b => { const t = Sources.norme(b.titre), k = sagasDe(b); return k.find(k => SAGAS[k].titres.test(t)) || ''; };
+/* Sagas du même auteur (choix possible à la main), et saga du livre d'après son titre.
+   Les séries de bande dessinée (bd.js) ne concernent que les BD ; un nom de série parlant suffit, car les auteurs changent */
+const sagasDe = b => {
+  const a = Sources.norme((b.auteurs || []).join(' ; ')), t = Sources.norme([b.titre, b.collection].filter(Boolean).join(' ')), bd = ['bd', 'comics', 'jeunesse', '', undefined].includes(b.genre);
+  return Object.keys(SAGAS).filter(k => { const m = SAGAS[k]; return m.bd ? bd && (a && m.auteur_.test(a) || m.libre?.test(t)) : a && m.auteur_.test(a); });
+};
+const sagaDe = b => { const t = Sources.norme(b.titre); return sagasDe(b).find(k => SAGAS[k].titres.test(t) || SAGAS[k].libre?.test(t)) || ''; };

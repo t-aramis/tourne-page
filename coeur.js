@@ -60,6 +60,10 @@ const majLivre = (id, ch) => { const a = E.livres.get(id); if (ch.statut === 'lu
 const tous = () => [...E.livres.values()], livres = () => tous().filter(b => b.statut !== 'hors'), L = id => E.livres.get(id), seances = () => [...E.seances.values()];
 const pref = () => ({ but: 20, unite: 'pages', ...R });
 const auteur = b => (b.auteurs || []).join(', ');
+/* « Titre, auteur », ou le titre seul quand le livre n'a pas d'auteur ; sep = ce qui les sépare */
+const titreAuteur = (b, sep = ', ') => [b.titre, auteur(b)].filter(Boolean).join(sep);
+/* « Théodore Agrippa d' Aubigné » → « Théodore Agrippa d’Aubigné » */
+const recolle = nom => String(nom || '').replace(/(^|\s)([dlDL])['’]\s+(?=\S)/g, '$1$2’');
 const horsDe = b => { const k = cleL(b); return tous().find(x => x.statut === 'hors' && cleL(x) === k); };
 const mesListes = () => [...E.listes.values()].sort((a, b) => (a.cree || 0) - (b.cree || 0)), dansDesListes = id => mesListes().filter(l => l.livres.includes(id));
 const cleL = b => Sources.cle({ titre: b.titre, genre: b.genre, auteurs: b.auteurs?.length ? b.auteurs : [''] });
@@ -87,7 +91,7 @@ const rythme = () => { const t = iso(), a = plus(t, -27), s = seances().filter(s
 const epaisseur = p => { const n = p || 220; return .35 + Math.min(n, 450) * .0062 + Math.max(0, Math.min(n, 900) - 450) * .0022 + Math.max(0, n - 900) * .0011; };
 const repere = cm => [...REPERES].reverse().find(r => r[0] <= cm);
 
-const estBD = b => b.genre === 'bd' || b.genre === 'manga';
+const estBD = b => b.genre === 'bd' || b.genre === 'manga' || b.genre === 'comics';
 const defis = () => [...E.defis.values()].sort((a, b) => a.fin < b.fin ? -1 : 1);
 /* Grilles carrées : lignes, colonnes et diagonales. Au-delà de 25 cases, c'est un catalogue, sans lignes */
 const coteDe = d => { const n = Math.sqrt(d.cases.length); return n % 1 || n > 5 ? 0 : n; };
@@ -326,7 +330,7 @@ function lisCsv(txt) {
 }
 /* Reprise d'une sauvegarde de l'ancienne application « Grignote » */
 function lisGrignote(j) {
-  const G = { 'roman': 'roman', 'classique': 'classique', 'polar thriller': 'polar', 'science fiction': 'sf', 'fantasy': 'fantasy', 'bd manga': 'bd', 'jeunesse': 'jeunesse', 'romance': 'romance', 'histoire': 'histoire', 'theatre': 'theatre', 'poesie': 'poesie', 'essai documentaire': 'essai', 'biographie': 'bio', 'developpement personnel': 'psycho', 'loisirs pratique': 'pratique', 'autre': 'autre' };
+  const G = { 'roman': 'roman', 'classique': 'classique', 'polar thriller': 'polar', 'science fiction': 'sf', 'fantasy': 'fantasy', 'bd manga': 'bd', 'comics': 'comics', 'jeunesse': 'jeunesse', 'romance': 'romance', 'histoire': 'histoire', 'theatre': 'theatre', 'poesie': 'poesie', 'essai documentaire': 'essai', 'biographie': 'bio', 'developpement personnel': 'psycho', 'loisirs pratique': 'pratique', 'autre': 'autre' };
   const st = { cours: 'encours', pal: 'pal', lu: 'lu', envie: 'envie', abandon: 'abandon' }, maj = Date.now(), d = { app: 'tournepage', livres: [], seances: [], listes: [], defis: [] };
   for (const [id, b] of j.books || []) d.livres.push({ id, maj, titre: b.t, auteurs: b.a ? [b.a] : [], editeur: b.e, annee: b.y, isbn: b.i, pages: b.p, genre: G[norme(b.g)] || '', statut: st[b.st] || 'pal', debut: b.d1, fin: b.d2, note: b.r, coeur: b.fav || undefined, avis: b.n, citations: b.q, etiquettes: b.tags, page: b.pg, provenance: { boite: 'boite', librairie: 'librairie', occasion: 'occasion', mediatheque: 'mediatheque', cadeau: 'cadeau', pret: 'pret' }[b.src], format: { poche: 'poche', grand: 'grand', bd: 'album', liseuse: 'liseuse', audio: 'audio' }[b.fmt], prix: b.prix, preteA: b.pret, rendre: b.ret, resume: b.rs, ajout: b.add });
   for (const [id, l] of j.lists || []) d.listes.push({ id, maj, nom: l.n, description: l.d, couleur: l.c || 0, livres: l.ids || [] });

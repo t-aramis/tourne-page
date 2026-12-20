@@ -1,5 +1,5 @@
 /* Tournepage : une couverture par genre, pour les livres sans édition dessinée et hors des sagas.
-   Uniquement des formes abstraites, une composition par genre. Les romans et les livres sans genre gardent les motifs libres.
+   Uniquement des formes abstraites, une composition par genre. Les romans et les livres sans genre gardent les motifs libres, comme les BD, mangas et comics (les grandes séries sont dans bd.js).
    Même mise en page que les motifs libres : titre en haut à gauche, formes, auteur en bas.
 
    Pour ajuster un genre :
@@ -23,12 +23,6 @@ const GENRES_DESSINS = (() => {
     // un pavage de losanges
     fantasy: { tons: [['#3B1B70', LILAS, ROSE, JAUNE, BLANC], ['#0B5C68', '#8FE3C0', CIEL, JAUNE, BLANC], [ROSE, VIOLET, KLEIN, BLANC, NUIT]],
       dessin: (f, a, b, c) => N(5, j => N(6, i => { const x = i * 20 - (j % 2 ? 10 : 0), y = 70 + j * 12.5; return F(`M${x} ${y - 12.5}L${x + 10} ${y}L${x} ${y + 12.5}L${x - 10} ${y}z`, [a, b, f, a, c, b][(i + j * 2) % 6]); })) },
-    // des aplats rectangulaires
-    bd: { tons: [[JAUNE, ROUGE, CIEL, KLEIN, NUIT], [CIEL, ORANGE, ROSE, NUIT, NUIT], [ROUGE, JAUNE, CIEL, NUIT, BLANC]],
-      dessin: (f, a, b, c) => [[0, 60, 36, 42, a], [39, 60, 61, 20, b], [39, 83, 30, 50, c], [72, 83, 28, 19, a], [0, 105, 36, 28, b], [72, 105, 28, 28, b]].map(([x, y, l, h, t]) => C(x, y, l, h, t)).join('') },
-    // des obliques de plus en plus fines
-    manga: { tons: [[BLANC, NUIT, ROUGE, ROSE, NUIT], [BLANC, NUIT, KLEIN, CIEL, NUIT], [BLANC, NUIT, ORANGE, JAUNE, NUIT]],
-      dessin: (f, a, b, c) => [[-14, 22, a], [13, 14, b], [32, 11, a], [48, 8, a], [61, 8, c], [73, 5, a], [82, 3.4, a], [89.5, 2, a], [95.5, 1.2, a]].map(([x, l, t]) => F(`M${x} 132L${x + 26} 60H${x + 26 + l}L${x + l} 132z`, t)).join('') },
     // des formes simples
     jeunesse: { tons: [[CIEL, ROUGE, BLANC, JAUNE, NUIT], [ORANGE, KLEIN, BLANC, JAUNE, NUIT], [VERT, ORANGE, BLANC, ROSE, BLANC]],
       dessin: (f, a, b, c) => R(27, 80, 17, a) + C(54, 63, 33, 33, b, 2) + F('M10 131L30 101L50 131z', c) + F('M54 131a17 17 0 0 1 34 0z', a) },
