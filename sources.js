@@ -221,10 +221,11 @@ const Sources = (() => {
   /* « Série : titre du volume » : on essaie le titre du volume, puis la série */
   const variantes = t => { const p = String(t).replace(/\s*\(.*\)$/, '').replace(/, (tome \d+|en bande dessinée)$/, '').split(/ : /); return p.length > 1 ? [p.at(-1), p[0]] : p; };
   /* Toutes les éditions françaises d'un titre */
+  const memeOeuvre = (t, auteur) => { const a = mots(auteur).pop(); return b => !b.critique && titreCourt(b.titre).startsWith(utiles(t).join(' ')) && (!a || b.auteurs.some(x => mots(x).includes(a))); };
   async function editions(titre, auteur, signal) {
-    const a = mots(auteur).pop(), vues = new Map; let panne = 0, n = 0;
+    const vues = new Map; let panne = 0, n = 0;
     for (const t of variantes(titre)) {
-      const ok = b => !b.critique && titreCourt(b.titre).startsWith(utiles(t).join(' ')) && (!a || b.auteurs.some(x => mots(x).includes(a)));
+      const ok = memeOeuvre(t, auteur);
       for (const d of ['1995', '']) { n++; try { for (const b of (await bnf(exact(t, auteur, d), 60, signal)).filter(ok)) vues.set(b.ark, b); } catch (e) { panne++; if (signal?.aborted) throw e; } if (vues.size > 2) break; }
       if (vues.size) break;
     }
@@ -232,14 +233,19 @@ const Sources = (() => {
     const tm = +(String(titre).match(/tome (\d+)/)?.[1] || 0), L = [...vues.values()].sort((x, y) => noteEdition(y) - noteEdition(x));
     const T = tm ? L.filter(b => +(b.titre.match(/(?:tome |, )(\d+)\)?$/)?.[1] || 0) === tm) : []; return T.length ? T : L;
   }
-  /* Fiche complète à partir d'un titre et d'un auteur (conseils, prix littéraires) */
-  async function precise(titre, auteur, genre, signal) {
+  /* Fiche complète à partir d'un titre et d'un auteur (conseils, prix littéraires).
+     voulue = { va, chez } : l'édition attendue (editionVoulue). Si la BnF ne l'a pas, la fiche reste sans éditeur plutôt que d'en montrer un autre */
+  async function precise(titre, auteur, genre, voulue, signal) {
     const v = variantes(titre), [B, O] = await Promise.allSettled([editions(titre, auteur, signal), openLibrary('title=' + encodeURIComponent(v[0]) + '&author=' + encodeURIComponent(auteur), signal, 3)]);
     if (B.status === 'rejected' && O.status === 'rejected') throw new Error('réseau');
     const voulu = v.map(t => utiles(t).join(' ')), bd = genre === 'bd' || genre === 'manga' || genre === 'comics', L = (B.value || []).map(b => [b, noteEdition(b) + (voulu.includes(titreCourt(b.titre.replace(/, tome \d+.*$/, ''))) ? 4 : 0) - (genre && bd !== dessin(b) ? 8 : 0)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-    const b = L[0], a = mots(auteur).pop(), o = (O.value || []).find(x => x.auteurs.some(y => mots(y).includes(a))); if (!b && !o) return null;
+    let P = voulue ? L.filter(x => !x.gros && !x.club && voulue.va(x)) : L;
+    if (voulue?.chez && !P.length) for (const t of v) { try { P = (await bnf(exact(t, auteur, '') + ` and bib.publisher all ${g(voulue.chez)}`, 30, signal)).filter(x => memeOeuvre(t, auteur)(x) && !x.gros && voulue.va(x)).sort((x, y) => noteEdition(y) - noteEdition(x)); } catch { } if (P.length) break; }
+    const b = P[0] || L[0], a = mots(auteur).pop(), o = (O.value || []).find(x => x.auteurs.some(y => mots(y).includes(a))); if (!b && !o) return null;
     const pairs = L.filter(x => !x.gros && dessin(x) === (b ? dessin(b) : false)), r = { ...(b || o) };
-    r.resume ||= pairs.find(x => x.resume)?.resume || ''; if (!r.pages) r.pages = pairs.find(x => x.pages)?.pages || o?.pages || 0; if (o?.anneeOeuvre) r.anneeOeuvre = o.anneeOeuvre; return r;
+    r.resume ||= pairs.find(x => x.resume)?.resume || ''; if (!r.pages) r.pages = pairs.find(x => x.pages)?.pages || o?.pages || 0; if (o?.anneeOeuvre) r.anneeOeuvre = o.anneeOeuvre;
+    if (voulue && !P.length) { for (const k of ['editeur', 'collection', 'annee', 'isbn', 'prix', 'haut', 'format', 'ark']) delete r[k]; r.pagesApprox = true; }
+    return r;
   }
   /* Parutions récentes d'un auteur */
   async function nouveautes(auteur, annees, signal) {

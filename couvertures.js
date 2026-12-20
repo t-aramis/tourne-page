@@ -177,12 +177,28 @@ function maisonDe(b) {
   if (b.dessin === 'libre') return null; if (b.dessin === 'folioclassique') return POCHES.folio; // ancien nom, réuni avec Folio
   return COLLECTIONS[b.dessin] || b.dessin !== 'edition' && SAGAS[sagaDe(b)] || editionDe(b) || genreDe(b);
 }
+function refDe(b) {
+  const s = PAR_TITRE.has(b.titre) && SELECTION.find(x => x.titre === b.titre), n = Sources.norme(b.auteurs?.[0]).split(' ').pop();
+  return s && Sources.norme(s.auteur).includes(n) ? PAR_TITRE.get(b.titre) : '';
+}
+/* L'édition à chercher à la BnF pour que la notice corresponde à la couverture affichée : celle de la fiche, sinon l'édition de référence.
+   va(notice) = cette notice convient-elle ? ; chez = l'éditeur, en mots de recherche */
+const CHEZ = { livredepoche: 'librairie generale francaise', dixhuit: '10 18', jailu: 'j ai lu', gf: 'flammarion', babel: 'actes sud', points: 'points', totem: 'gallmeister', ecoledesloisirs: 'ecole des loisirs', champion: 'champion', classiquesjaunes: 'garnier', librio: 'librio', pocket: 'pocket', pol: 'p o l', lattes: 'lattes' };
+const nomMaison = e => Sources.norme(e).replace(/\b(editions?|ed|librairie|maison|les|le|la|l|de|du|d)\b/g, ' ').replace(/ +/g, ' ').trim();
+function editionVoulue(b) {
+  if (['bd', 'manga', 'comics'].includes(b.genre)) return null;
+  const k = b.editeur ? '' : refDe(b); if (!b.editeur && !k) return null;
+  const m = editionDe(b), nom = nomMaison(b.editeur || (k[0] === '=' ? k.slice(1) : '')), cle = m && Object.keys(COLLECTIONS).find(x => COLLECTIONS[x] === m);
+  return {
+    va: x => !!x.editeur && (m ? editionDe({ ...x, genre: b.genre }) === m : !!nom && (nomMaison(x.editeur).includes(nom) || nom.includes(nomMaison(x.editeur))) && !editionDe({ ...x, genre: b.genre })),
+    chez: m ? CHEZ[cle] || (POCHES[cle] ? 'gallimard' : nomMaison(m.nom)) : nom
+  };
+}
 function editionDe(b) {
   if (['bd', 'manga', 'comics'].includes(b.genre)) return null;
   const e = Sources.norme(b.editeur), c = e + ' ' + Sources.norme(b.collection);
-  if (!e) { // éditeur inconnu : celui de l'édition d'origine, si le livre fait partie de la sélection
-    const s = PAR_TITRE.has(b.titre) && SELECTION.find(x => x.titre === b.titre), n = Sources.norme(b.auteurs?.[0]).split(' ').pop();
-    return s && Sources.norme(s.auteur).includes(n) ? MAISONS[PAR_TITRE.get(b.titre)] : null;
+  if (!e) { // éditeur inconnu : l'édition de référence, si le livre fait partie de la sélection
+    const k = refDe(b); return POCHES[k] || MAISONS[k] || null;
   }
   const p = Object.values(POCHES).find(m => m.re.test(c)); if (p) return p;
   if (HORS.test(c) && !/\bzulma\b/.test(e)) return null;

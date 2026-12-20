@@ -443,21 +443,23 @@ const IDEES_LISTES = ['À emporter en vacances', 'Classiques à rattraper', 'Pri
 /* Ouvrages très connus, proposés au démarrage pour apprendre tes goûts */
 const DEMARRAGE = ['L’Étranger', 'Le Petit Prince', 'Harry Potter à l’école des sorciers', 'La Vérité sur l’affaire Harry Quebert', 'Persepolis', 'Germinal', 'Stupeur et tremblements', 'Au revoir là-haut', 'Sapiens', 'Changer l’eau des fleurs', '1984', 'L’Écume des jours', 'La Femme de ménage', 'Orgueil et Préjugés', 'Astérix et Cléopâtre', 'La Horde du Contrevent', 'Le Comte de Monte-Cristo', 'Dune', 'Petit pays', 'One Piece, tome 1', 'Nymphéas noirs', 'Les Fiancés de l’hiver', 'L’Anomalie', 'La Place', 'Le Crime de l’Orient-Express', 'Shining', 'L’Arabe du futur, tome 1', 'Antigone', 'Là où chantent les écrevisses', 'Le Seigneur des anneaux : La Communauté de l’anneau', 'L’Amie prodigieuse', 'Cyrano de Bergerac', 'Sorcières', 'Ensemble, c’est tout', 'Le Joueur d’échecs', 'Les Fourmis'];
 
-/* Maison d'édition de l'édition d'origine en français, pour dessiner la couverture des conseils */
+/* Édition de référence de chaque livre de la sélection : elle donne la couverture des conseils et la notice cherchée à la BnF.
+   C'est l'édition d'origine en français si sa maison a un dessin, sinon le poche le plus courant.
+   Une ligne qui commence par « = » donne le nom d'une maison sans dessin attitré. Les bandes dessinées et les sagas n'en ont pas besoin. */
 const EDITEURS = Object.fromEntries(`
-gallimard|L’Étranger|La Peste|Le Petit Prince|Vol de nuit|Le Deuxième Sexe|Mémoires d’une jeune fille rangée|Un barrage contre le Pacifique|La Promesse de l’aube|Zazie dans le métro|Les Fleurs bleues|La Place|Les Années|L’Événement|L’Élégance du hérisson|L’Anomalie|Houris|Chanson douce|Le Pays des autres|Charlotte|La Délicatesse|Tropique de la violence|La Nuit au cœur|Rhinocéros|Huis clos|La Mort est mon métier|L’Œuvre au noir|Comme un roman|Au bonheur des ogres|Chagrin d’école|Dans les forêts de Sibérie|La Panthère des neiges|1984|Le Vieil Homme et la Mer|Des souris et des hommes|Les Raisins de la colère|Le Procès|La Métamorphose|L’Insoutenable Légèreté de l’être|L’Amie prodigieuse|Americanah|L’Autre Moitié du soleil|Le Palais
+gallimard|L’Étranger|La Peste|Le Petit Prince|Vol de nuit|Le Deuxième Sexe|Mémoires d’une jeune fille rangée|Un barrage contre le Pacifique|La Promesse de l’aube|Zazie dans le métro|Les Fleurs bleues|La Place|Les Années|L’Événement|L’Élégance du hérisson|L’Anomalie|Houris|Chanson douce|Le Pays des autres|Charlotte|La Délicatesse|Tropique de la violence|La Nuit au cœur|Rhinocéros|Huis clos|La Mort est mon métier|L’Œuvre au noir|Comme un roman|Au bonheur des ogres|Chagrin d’école|Dans les forêts de Sibérie|La Panthère des neiges|1984|Le Vieil Homme et la Mer|Des souris et des hommes|Les Raisins de la colère|Le Procès|La Métamorphose|L’Insoutenable Légèreté de l’être|L’Amie prodigieuse|Americanah|L’Autre Moitié du soleil|Le Palais|Le Lambeau|Le Dieu des petits riens
 grasset|Petit pays|Jacaranda|Vernon Subutex, tome 1|King Kong théorie|Cher connard|HHhH|La Septième Fonction du langage|Civilizations|99 francs|Vivre avec nos morts|Les Identités meurtrières|Je voulais vivre|Le Diable au corps|L’Amour aux temps du choléra|Le Nom de la rose|L’Ombre du vent
-seuil|Cent ans de solitude|Le Grand Cahier|En finir avec Eddy Bellegueule|Le Baron perché|Si par une nuit d’hiver un voyageur|Nedjma|Le Poète
+seuil|Cent ans de solitude|Le Grand Cahier|En finir avec Eddy Bellegueule|Le Baron perché|Si par une nuit d’hiver un voyageur|Nedjma|Le Poète|Là où chantent les écrevisses|La Ballade de l’impossible|Poussières d’étoiles
 minuit|L’Amant|Moderato cantabile|En attendant Godot|La Maison vide|Les Habitantes
-actessud|Leurs enfants après eux|Meursault, contre-enquête|Millénium : Les hommes qui n’aimaient pas les femmes|Incendies|Le Mur invisible|Le Problème à trois corps
-flammarion|La Carte et le Territoire|L’Inconnue du quai de Javel|Vivre vite|Le Blé en herbe
-albinmichel|Au revoir là-haut|Alex|Stupeur et tremblements|Hygiène de l’assassin|Métaphysique des tubes|Oscar et la dame rose|La Part de l’autre|Changer l’eau des fleurs|Les Oubliés du dimanche|Trois|Les Fourmis|Sapiens|Ça|Misery|22/11/63|Les Rivières pourpres|Le Silence des agneaux|Toute la lumière que nous ne pouvons voir
+actessud|Leurs enfants après eux|Meursault, contre-enquête|Millénium : Les hommes qui n’aimaient pas les femmes|Incendies|Le Mur invisible|Le Problème à trois corps|Silo|Tout s’effondre|La Princesse des glaces|« Art »|Le Charme discret de l’intestin
+flammarion|La Carte et le Territoire|L’Inconnue du quai de Javel|Vivre vite|Le Blé en herbe|Une brève histoire du temps|Système 1, système 2
+albinmichel|Au revoir là-haut|Alex|Stupeur et tremblements|Hygiène de l’assassin|Métaphysique des tubes|Oscar et la dame rose|La Part de l’autre|Changer l’eau des fleurs|Les Oubliés du dimanche|Trois|Les Fourmis|Sapiens|Ça|Misery|22/11/63|Les Rivières pourpres|Le Silence des agneaux|Toute la lumière que nous ne pouvons voir|Rebecca|Les Délices de Tokyo|Tant que le café est encore chaud
 stock|Les Âmes grises|La Petite Fille de Monsieur Linh|Mrs Dalloway|Vingt-quatre heures de la vie d’une femme|Lettre d’une inconnue|Les Piliers de la terre
-laffont|La Servante écarlate|Dune|Hypérion|Le Maître et Marguerite|L’Attrape-cœurs|La Main gauche de la nuit|Les Dépossédés|Et si c’était vrai…|Où es-tu ?
+laffont|La Servante écarlate|Dune|Hypérion|Le Maître et Marguerite|L’Attrape-cœurs|La Main gauche de la nuit|Les Dépossédés|Et si c’était vrai…|Où es-tu ?|Le Prince de la brume
 pol|Kolkhoze|L’Adversaire|D’autres vies que la mienne|Triste tigre
-fayard|Retour à Reims|Le Chien jaune|La Tête d’un homme
-calmannlevy|Le Journal d’Anne Frank|Robe de marié
-denoel|Voyage au bout de la nuit|Ravage|Chroniques martiennes|Fahrenheit 451|Une chambre à soi|Le Guide du voyageur galactique
+fayard|Retour à Reims|Le Chien jaune|La Tête d’un homme|Le Parfum|La Maison aux esprits
+calmannlevy|Le Journal d’Anne Frank|Robe de marié|Le Grand Monde
+denoel|Voyage au bout de la nuit|Ravage|Chroniques martiennes|Fahrenheit 451|Une chambre à soi|Le Guide du voyageur galactique|Le Petit Nicolas
 lattes|Rien ne s’oppose à la nuit|D’après une histoire vraie|Madelaine avant l’aube|Et toujours les Forêts|Les Croisades vues par les Arabes|Léon l’Africain|Un sac de billes
 verdier|Les Onze
 zulma|Rosa candida|Là où les tigres sont chez eux
@@ -465,4 +467,37 @@ mercure|La Vie devant soi
 bourgois|Le Seigneur des anneaux : La Communauté de l’anneau|Le Hobbit|Beloved
 buchet|Histoire du fils
 olivier|La Route|Normal People|Conversations entre amis
+folio|Du côté de chez Swann|Madame Bovary|L’Éducation sentimentale|Le Rouge et le Noir|Le Père Goriot|La Peau de chagrin|La Cousine Bette|Les Misérables|Notre-Dame de Paris|Le Dernier Jour d’un condamné|Le Comte de Monte-Cristo|Les Trois Mousquetaires|Bel-Ami|Le Horla|Boule de suif|Candide|Les Liaisons dangereuses|La Princesse de Clèves|Malevil|Réparer les vivants|Naissance d’un pont|Croire aux fauves|Cent millions d’années et un jour|La Horde du Contrevent|La Zone du dehors|Les Furtifs|Gagner la guerre|La Ferme des animaux|Mémoires d’Hadrien|Le Portrait de Dorian Gray|Martin Eden|Anna Karénine|Cyrano de Bergerac|Le Malade imaginaire|Le Misanthrope|Dom Juan|Phèdre|Roméo et Juliette|Macbeth|Paroles
+livredepoche|L’Écume des jours|Germinal|Au bonheur des dames|Thérèse Raquin|Vingt mille lieues sous les mers|Le Tour du monde en quatre-vingts jours|Le Grand Meaulnes|Claudine à l’école|La Vie mode d’emploi|La Vraie Vie|La Plus Secrète Mémoire des hommes|Arsène Lupin, gentleman-cambrioleur|Le Mystère de la chambre jaune|Shining|Frankenstein|Dracula|L’Étrange Cas du docteur Jekyll et de M. Hyde|L’Île au trésor|Jane Eyre|Les Hauts de Hurlevent|Gatsby le Magnifique|À l’est d’Éden|Ne tirez pas sur l’oiseau moqueur|L’Appel de la forêt|Les Quatre Filles du docteur March|Le Joueur d’échecs|La Végétarienne|Le Chien des Baskerville|Les Apparences|Seul le silence
+pocket|Bonjour tristesse|Les Choses|La Nuit des temps|La Planète des singes|L’Enfant noir|Ce que le jour doit à la nuit|L’Attentat|Central Park|La Fille de papier|Glacé|Nymphéas noirs|Un avion sans elle|Le Meilleur des mondes|La Voleuse de livres|Le Chant d’Achille|Circé|Si c’est un homme|Nos étoiles contraires|La Rivière à l’envers|L’Homme qui voulait être heureux|Les Gens heureux lisent et boivent du café
+jailu|Ensemble, c’est tout|Je voudrais que quelqu’un m’attende quelque part|De bons présages|Des fleurs pour Algernon|Stoner|L’Alchimiste|La Femme de ménage|Trois amis en quête de sagesse
+hamy|Pars vite et reviens tard|L’Homme aux cercles bleus|Debout les morts
+serienoire|Total Khéops
+dixhuit|Hamnet|Orgueil et Préjugés|Raison et Sentiments|Emma|Persuasion|Kafka sur le rivage|Les Cerfs-volants de Kaboul|Into the Wild
+totem|Betty|My Absolute Darling
+points|Le Vieux qui lisait des romans d’amour|La Cité des jarres|La Serpe|La Petite Femelle
+babel|Crime et Châtiment
+ecoledesloisirs|Le Passeur|Simple
+foliojunior|Charlie et la Chocolaterie|Matilda|Tobie Lolness|Vango|Alma : Le Vent se lève
+poesie|Les Fleurs du mal|Alcools|Les Contemplations|Poésies|Capitale de la douleur
+=de Fallois|La Gloire de mon père|Le Château de ma mère|La Vérité sur l’affaire Harry Quebert|L’Énigme de la chambre 622
+=L’Iconoclaste|Veiller sur elle
+=Les Arènes|La Vie secrète des arbres
+=Le Serpent à plumes|Une si longue lettre
+=Rivages|Le Rêve du jaguar|Héritage|Station Eleven|Shutter Island
+=Bragelonne|Le Nom du vent|Projet Dernière Chance|Seul sur Mars
+=Au diable vauvert|La Parabole du semeur|Liens de sang
+=Picquier|Le Restaurant de l’amour retrouvé|La Papeterie Tsubaki
+=Charleston|Pachinko
+=Le Masque|Ils étaient dix|Le Crime de l’Orient-Express|Le Meurtre de Roger Ackroyd|Mort sur le Nil
+=La Table ronde|Antigone
+=Présence africaine|Cahier d’un retour au pays natal
+=Zones|Sorcières|Réinventer l’amour|Les Luttes et les Rêves
+=Indigène|Indignez-vous !
+=Mazarine|Cosmos
+=Jouvence|Les Quatre Accords toltèques
+=Larousse|Un rien peut tout changer
+=Payot|L’Usage du monde
+=Milady|Avant toi
+=Hugo|Jamais plus
 `.trim().split('\n').map(l => { const [k, ...t] = l.split('|'); return [k, t]; }));
