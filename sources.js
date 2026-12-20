@@ -245,5 +245,24 @@ const Sources = (() => {
     for (const b of r) if (!b.gros && !b.critique && b.auteurs.some(x => mots(x).includes(a))) { const k = cle(b); if (!m.has(k) || noteEdition(b) > noteEdition(m.get(k))) m.set(k, b); }
     return [...m.values()].sort((x, y) => y.annee - x.annee);
   }
-  return { cherche, parIsbn, editions, precise, nouveautes, isbn13, norme, utiles, cle, _lisBnf: lisBnf, _regroupe: regroupe };
+  /* Grands prix d'une année : la page « Prix littéraires 2026 » de Wikipédia en français, rubrique France.
+     Une ligne y ressemble à : * [[Prix Goncourt]] : [[Autrice]] pour ''Titre'' (Éditeur) */
+  const GRANDS = { 'prix goncourt': 'Goncourt', 'prix renaudot': 'Renaudot', 'prix femina': 'Femina', 'prix medicis': 'Médicis', 'prix goncourt des lyceens': 'Goncourt des lycéens', 'grand prix du roman de l academie francaise': 'Académie française', 'prix du livre inter': 'Livre Inter' };
+  function lisPrix(texte, annee) {
+    const i = texte.search(/^==\s*France\s*==/m); if (i < 0) return [];
+    const F = texte.slice(i + 5).split(/^==[^=]/m)[0].replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/g, '').replace(/<ref[\s\S]*?<\/ref>/g, ''), out = [];
+    for (const l of F.split('\n')) {
+      const m = l.match(/^\*+\s*(?:\[\[)?([^\]|#:]+?)(?:\|[^\]]*)?(?:\]\])?\s*:\s*(.+)$/), prix = m && GRANDS[norme(m[1])]; if (!prix || out.some(x => x.prix === prix)) continue;
+      const r = m[2].replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/<[^>]+>/g, ''), t = r.match(/''+(.+?)''+/); if (!t) continue;
+      const av = r.slice(0, t.index).replace(/[\s,:]*(?:pour(?: son (?:roman|livre|récit))?)?[\s,:]*$/, '').trim(), ap = r.slice(t.index + t[0].length);
+      const auteur = av || ap.match(/^\s*(?:de |d['’])\s*([^(,;<]+)/)?.[1]?.trim() || '', titre = t[1].replace(/'/g, '’').trim();
+      if (auteur && auteur.length < 60 && titre && titre.length < 140) out.push({ titre, auteur: auteur.replace(/'/g, '’'), prix, annee, editeur: ap.match(/\(([^()]{2,40})\)/)?.[1]?.trim() || '' });
+    }
+    return out;
+  }
+  async function prix(annee, signal) {
+    const j = JSON.parse(await charge('https://fr.wikipedia.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&redirects=1&origin=*&page=' + encodeURIComponent('Prix littéraires ' + annee), signal));
+    return j.parse ? lisPrix(j.parse.wikitext, annee) : []; // la page de l'année n'existe pas encore
+  }
+  return { cherche, parIsbn, editions, precise, nouveautes, prix, _lisPrix: lisPrix, isbn13, norme, utiles, cle, _lisBnf: lisBnf, _regroupe: regroupe };
 })();

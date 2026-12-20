@@ -53,7 +53,7 @@ Fais quand même une sauvegarde de temps en temps : **Réglages**, puis **Sauveg
 
 ## 5. Personnaliser
 
-- `donnees.js` : les livres utilisés pour les conseils, les prix littéraires, les repères de la pile. Une ligne par élément.
+- `donnees.js` : les livres utilisés pour les conseils, les prix littéraires, les repères de la pile. Une ligne par élément. Les nouveaux prix s’ajoutent tout seuls : l’application lit une fois par jour la page « Prix littéraires » de l’année sur Wikipédia en français.
 - `sagas.js` : le visuel unique de chaque saga (Harry Potter, Dune, Fondation…) et les titres auxquels il s'applique. Une saga de plus = un bloc de plus.
 - `etageres.js` : la vue étagères et l'ordre personnalisé de la bibliothèque.
 - `genres.js` : la couverture de chaque genre, pour les livres sans édition dessinée et hors des sagas.

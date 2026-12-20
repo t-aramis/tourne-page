@@ -164,3 +164,10 @@ dialog.large{width:min(860px,calc(100vw - 24px))}
 html.glisse,html.glisse *{cursor:grabbing!important}html.glisse{overscroll-behavior:none;overflow-anchor:none}html.glisse *{overflow-anchor:none}
 #bg,#bt{order:1}.vues{order:2}html:has(.rangeur) #plus{display:none}
 @media(max-width:560px){#bq{flex-basis:150px!important}.vues{order:0}.rangeur{padding:10px 12px;gap:8px}.rangeur>span:first-child b{display:none}.rangeur select{flex:1 1 100px;padding-inline:12px 28px}.rangeur .bt.petit{padding-inline:13px}}
+/* Couverture primée : un bandeau rouge couvre le bas ; ce qui était dessous remonte */
+.bandeau{position:absolute;inset:auto 0 0;height:42cqw;z-index:2;background:#CC1219;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;text-align:center;box-shadow:0 -1px 0 #00000026,0 -2px 5px #00000030}
+.bandeau b{display:block;-webkit-line-clamp:none;overflow:visible;font-family:var(--texte);font-weight:800;line-height:1.08;max-width:88cqw;text-wrap:balance}
+.couv.primee:not(.m) .au{bottom:42cqw;white-space:nowrap}.couv.primee:not(.m)>svg{transform:translateY(-20cqw)}
+.couv.primee.basse>svg,.couv.primee.basse .tx{transform:translateY(-40cqw)}
+.couv.primee.pied .tx{bottom:44cqw!important}.couv.primee.pied .au{background:var(--c);padding:1.5cqw 0}
+#choix>*{scroll-margin-top:64px}.arrive{animation:arrive .45s ease-out backwards}@keyframes arrive{from{opacity:0;transform:translateY(26px)}}

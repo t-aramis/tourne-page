@@ -393,7 +393,7 @@ Histoire du fils|Marie-Hélène Lafon|2020|roman|France|c|mg
   return { titre: t, auteur: a, annee: +an, genre: g, pays, longueur: lg, tags };
 });
 
-/* Grands prix littéraires récents (titre|auteur|prix|année|éditeur) */
+/* Grands prix littéraires récents (titre|auteur|prix|année|éditeur). Les suivants arrivent tout seuls depuis Wikipédia : voir Sources.prix */
 const PRIX = `
 L’Inconnue du quai de Javel|Philippe Jaenada|Goncourt|2026|Flammarion
 Le Palais|François-Henri Désérable|Renaudot|2026|Gallimard
@@ -406,11 +406,16 @@ La Maison vide|Laurent Mauvignier|Goncourt|2025|Éditions de Minuit
 Je voulais vivre|Adélaïde de Clermont-Tonnerre|Renaudot|2025|Grasset
 La Nuit au cœur|Nathacha Appanah|Femina|2025|Gallimard
 Kolkhoze|Emmanuel Carrère|Médicis|2025|P.O.L
+La Nuit au cœur|Nathacha Appanah|Goncourt des lycéens|2025|Gallimard
 Passagères de nuit|Yanick Lahens|Académie française|2025|Sabine Wespieser
+Un perdant magnifique|Florence Seyvos|Livre Inter|2025|L’Olivier
 Houris|Kamel Daoud|Goncourt|2024|Gallimard
 Jacaranda|Gaël Faye|Renaudot|2024|Grasset
 Le Rêve du jaguar|Miguel Bonnefoy|Femina|2024|Rivages
+Ann d’Angleterre|Julia Deck|Médicis|2024|Seuil
 Madelaine avant l’aube|Sandrine Collette|Goncourt des lycéens|2024|JC Lattès
+Le Rêve du jaguar|Miguel Bonnefoy|Académie française|2024|Rivages
+Aliène|Phœbe Hadjimarkos Clarke|Livre Inter|2024|Éditions du sous-sol
 `.trim().split('\n').map(l => { const [titre, auteur, prix, annee, editeur] = l.split('|'); return { titre, auteur, prix, annee: +annee, editeur }; });
 
 /* Rendez-vous qui reviennent chaque année (mois, nom, quand, idée) */

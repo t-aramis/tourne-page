@@ -143,7 +143,7 @@ const nomEnGrand = (a, l, g, c) => {
   return { h: ((pre ? x : 0) + (nom ? y : 0)) * li, html: `<span class="au" style="color:${c};font-family:${famille(g.police)};line-height:${li}${g.maj ? ';text-transform:uppercase' : ''}">${pre ? s(pre, x) : ''}${nom ? s(nom, y) : ''}</span>` };
 };
 const famille = p => p === 'sans' ? 'var(--texte);font-weight:700' : p === 'titre' ? 'var(--titre);font-weight:400' : `${p},var(--titre);font-weight:400`;
-function couvMaison(m, b, at, tag, h) {
+function couvMaison(m, b, at, tag, h, bande = '') {
   b = { ...b, titre: String(b.titre || '').replace(/ (?=[:;!?»])/g, '\u00a0').replace(/[^\s-]+-[^\s-]+(?![^\s]*-)/g, w => w.length < 11 ? w.replace('-', '-\u2060') : w) }; // pas de ligne qui commence par « : », pas de « là- / haut »
   m = habille(m, b);
   const t = m.texte, l = 100 - t.gauche - t.droite, n = (b.titre || '').length, mot = Math.max(1, ...String(b.titre).split(/\s+|-(?!\u2060)/).map(x => x.length));
@@ -153,8 +153,14 @@ function couvMaison(m, b, at, tag, h) {
   while (corps > 4.5 && Math.ceil(n * 1.12 * corps * .57 / l) * corps * (m.ligne || 1.08) > Math.min(place, m.corps ? place : n > 24 ? 46 : 34)) corps -= .3;
   corps = m.mesure ? corpsTitre(m.maj ? b.titre.toUpperCase() : b.titre, l, place, m.police, m.corps) : m.borne ? Math.min(corps, corpsTitre(b.titre, l, place)).toFixed(1) : corps.toFixed(1);
   const T = `<span class="t" style="font-size:${corps}cqw;color:${m.titre}${m.sans ? ';font-family:var(--texte);font-weight:700' : m.police ? `;font-family:${famille(m.police)};line-height:${CORPS[m.police][1]}${m.police === 'didot' ? ';-webkit-text-stroke:.022em' : ''}` : ''}${m.mesure ? ';text-wrap:balance' : ''}${m.maj ? ';text-transform:uppercase' : ''}${m.ligne ? ';padding-bottom:.18em;line-height:' + m.ligne : ''}">${esc(b.titre)}</span>`, A = grand ? grand.html : `<span class="au" style="color:${m.auteur}${m.policeA ? `;font-family:${famille(m.policeA)}` : ''}${m.pied ? `;font-size:${Math.min(7.6, l / Math.max(1, large(b.auteurs?.[0] || '', CHASSE.sans) * 1.04)).toFixed(1)}cqw;white-space:nowrap` : ''}${m.trait ? `;padding-bottom:3cqw;border-bottom:1.4cqw solid ${m.trait}` : ''}${m.regles ? `;align-self:center;padding:1.6cqw 4cqw;border-block:.9cqw solid ${m.auteur}` : ''}">${esc(b.auteurs?.[0] || '')}</span>`;
-  return `<${tag} class="couv m" lang="fr" style="--c:${m.fond};--f:${m.titre}" ${at}><svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">${m.decor(h, b, m)}</svg><span class="tx" style="top:${t.haut}cqw;left:${t.gauche}cqw;right:${t.droite}cqw;text-align:${t.al};gap:${m.ecart || 5}cqw${t.h ? `;height:${t.h}cqw;justify-content:center` : m.pied ? ';bottom:5.5cqw;justify-content:space-between' : ''}">${m.inverse || m.pied ? T + A : A + T}</span></${tag}>`;
+  return `<${tag} class="couv m${bande ? ' primee' + (m.pied ? ' pied' : t.haut > 70 ? ' basse' : '') : ''}" lang="fr" style="--c:${m.fond};--f:${m.titre}" ${at}><svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">${m.decor(h, b, m)}</svg><span class="tx" style="top:${t.haut}cqw;left:${t.gauche}cqw;right:${t.droite}cqw;text-align:${t.al};gap:${m.ecart || 5}cqw${t.h ? `;height:${t.h}cqw;justify-content:center` : m.pied ? ';bottom:5.5cqw;justify-content:space-between' : ''}">${m.inverse || m.pied ? T + A : A + T}</span>${bande}</${tag}>`;
 }
+/* Bandeau rouge de prix littéraire, posé sur le bas de la couverture : [[prix, année], …] */
+const bandeau = P => {
+  const ans = [...new Set(P.map(x => x[1]))], noms = P.map(x => x[0]), l = 86, place = P.length > 1 ? 12.5 : 25;
+  const corps = Math.min(...noms.map(n => corpsTitre(n, l, place, 'sans', P.length > 1 ? 11 : 17)));
+  return `<span class="bandeau">${noms.map(n => `<b style="font-size:${corps}cqw">${esc(n)}</b>`).join('')}<b style="font-size:${P.length > 1 ? 9.5 : 12.5}cqw">${ans.join(' et ')}</b></span>`;
+};
 /* Autres collections sans dessin attitré : couverture libre */
 const HORS = /\bgarnier\b|\bchamps\b|\bpoche\b|\bjeunesse\b|\bjunior\b|\bbouquins\b|\bbd\b|bande dessinee|\bfrance loisirs\b|grand livre du mois/;
 const PAR_TITRE = new Map(Object.entries(EDITEURS).flatMap(([k, t]) => t.map(x => [x, k])));

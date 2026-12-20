@@ -163,14 +163,27 @@ function evalue(c, p, audace = 0) {
   if (aff(p.epoque, ep) > .5) r.push(`Paru ${/^avant|^depuis/.test(ep) ? ep : ep === 'XIXe siècle' ? 'au XIXe siècle' : 'entre ' + ep.replace(' à ', ' et ')}, une période qui te réussit`);
   return { s, raisons: r.slice(0, 3) };
 }
-function conseils({ envies = [], longueur = '', genre = '', audace = 0, n = 8 } = {}) {
+/* garde : les clés déjà affichées ; elles restent en place, les nouvelles s'ajoutent à la suite */
+function conseils({ envies = [], longueur = '', genre = '', audace = 0, n = 8, garde = [] } = {}) {
   const p = profil(), deja = new Set(livres().map(cleL)), refus = new Set(R.refus || []);
   let C = SELECTION.filter(c => { const k = cleL({ titre: c.titre, genre: c.genre, auteurs: c.auteur.split(/, | et /) }); c.cle = k; return !deja.has(k) && !refus.has(k) && (!longueur || c.longueur === longueur) && (!genre || c.genre === genre) && envies.every(e => c.tags.includes(e)); });
   C = C.map(c => ({ c, ...evalue(c, p, audace) })).sort((a, b) => b.s - a.s);
   const out = [], A = {}, G = {}, max = genre ? 99 : Math.max(2, Math.ceil(n * .45));
-  for (const x of C) { if (out.length >= n) break; if ((A[x.c.auteur] || 0) >= 1 || (G[x.c.genre] || 0) >= max) continue; A[x.c.auteur] = 1; G[x.c.genre] = (G[x.c.genre] || 0) + 1; out.push(x); }
+  for (const k of garde) { const x = C.find(x => x.c.cle === k); if (x) { A[x.c.auteur] = 1; G[x.c.genre] = (G[x.c.genre] || 0) + 1; out.push(x); } }
+  for (const x of C) { if (out.length >= n) break; if (out.includes(x) || (A[x.c.auteur] || 0) >= 1 || (G[x.c.genre] || 0) >= max) continue; A[x.c.auteur] = 1; G[x.c.genre] = (G[x.c.genre] || 0) + 1; out.push(x); }
   for (const x of C) { if (out.length >= n) break; if (!out.includes(x)) out.push(x); }
   return { liste: out, total: C.length, profil: p };
+}
+/* Grands prix : la liste intégrée, complétée par ceux trouvés en ligne */
+const RANG_PRIX = ['Goncourt', 'Renaudot', 'Femina', 'Médicis', 'Goncourt des lycéens', 'Académie française', 'Livre Inter'];
+function ajoutePrix(L) {
+  let n = 0; for (const x of L || []) if (x.titre && x.auteur && RANG_PRIX.includes(x.prix) && !PRIX.some(y => y.prix === x.prix && y.annee === x.annee)) { PRIX.push(x); n++; }
+  PRIX.sort((a, b) => b.annee - a.annee || RANG_PRIX.indexOf(a.prix) - RANG_PRIX.indexOf(b.prix)); return n;
+}
+/* Un livre par entrée, avec toutes ses récompenses ; les trois dernières années */
+function livresPrimes() {
+  const m = new Map, der = Math.max(...PRIX.map(x => x.annee)); for (const x of PRIX) if (x.annee > der - 3) { const k = cleL({ titre: x.titre, auteurs: [x.auteur] }); if (m.has(k)) m.get(k).prix.push([x.prix, x.annee]); else m.set(k, { ...x, k, prix: [[x.prix, x.annee]] }); }
+  return [...m.values()];
 }
 /* ---------- thèmes de bingo : tirage et suggestions ---------- */
 /* Les thèmes jamais vus passent d'abord, puis les plus anciens, en alternant les familles */
