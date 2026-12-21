@@ -248,9 +248,10 @@ const Sources = (() => {
     return r;
   }
   /* Parutions récentes d'un auteur */
-  async function nouveautes(auteur, annees, signal) {
-    const a = mots(auteur).pop(), r = await bnf(`bib.author all ${g(auteur)} and bib.publicationdate any "${annees.join(' ')}"${MONO} and bib.language any "fre"`, 30, signal), m = new Map;
-    for (const b of r) if (!b.gros && !b.critique && b.auteurs.some(x => mots(x).includes(a))) { const k = cle(b); if (!m.has(k) || noteEdition(b) > noteEdition(m.get(k))) m.set(k, b); }
+  /* Parutions récentes d'un ou plusieurs auteurs (une seule requête, auteurs reliés par « or ») */
+  async function nouveautes(auteurs, annees, signal) {
+    auteurs = [].concat(auteurs); const A = auteurs.map(x => mots(x).pop()), r = await bnf(`(${auteurs.map(x => `bib.author all ${g(x)}`).join(' or ')}) and bib.publicationdate any "${annees.join(' ')}"${MONO} and bib.language any "fre"`, Math.min(100, 30 + 12 * auteurs.length), signal), m = new Map;
+    for (const b of r) if (!b.gros && !b.critique && b.auteurs.some(x => A.some(a => mots(x).includes(a)))) { const k = cle(b); if (!m.has(k) || noteEdition(b) > noteEdition(m.get(k))) m.set(k, b); }
     return [...m.values()].sort((x, y) => y.annee - x.annee);
   }
   /* Grands prix d'une année : la page « Prix littéraires 2026 » de Wikipédia en français, rubrique France.
