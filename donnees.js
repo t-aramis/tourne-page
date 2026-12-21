@@ -484,7 +484,7 @@ poesie|Les Fleurs du mal|Alcools|Les Contemplations|Poésies|Capitale de la doul
 =L’Iconoclaste|Veiller sur elle
 =Les Arènes|La Vie secrète des arbres
 =Le Serpent à plumes|Une si longue lettre
-=Rivages|Le Rêve du jaguar|Héritage|Station Eleven|Shutter Island
+rivages|Le Rêve du jaguar|Héritage|Station Eleven|Shutter Island
 =Bragelonne|Le Nom du vent|Projet Dernière Chance|Seul sur Mars
 =Au diable vauvert|La Parabole du semeur|Liens de sang
 =Picquier|Le Restaurant de l’amour retrouvé|La Papeterie Tsubaki

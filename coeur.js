@@ -21,7 +21,8 @@ const compte = (a, f) => { const o = {}; for (const x of a) { const k = f(x); if
 const hache = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h; };
 const memo = { lis(k, d) { try { return JSON.parse(localStorage.getItem('tp.' + k)) ?? d; } catch { return d; } }, met(k, v) { try { v == null ? localStorage.removeItem('tp.' + k) : localStorage.setItem('tp.' + k, JSON.stringify(v)); } catch { } } };
 
-const STATUTS = { envie: 'Envie', pal: 'À lire', encours: 'En cours', lu: 'Lu', abandon: 'Abandonné' };
+/* ecarte = « Pas au programme » : un livre de la bibliothèque (souvent possédé) qu'on ne compte pas lire ; il sort de la pile à lire */
+const STATUTS = { envie: 'Envie', pal: 'À lire', encours: 'En cours', lu: 'Lu', abandon: 'Abandonné', ecarte: 'Pas au programme' };
 const FORMATS = { poche: 'Poche', grand: 'Grand format', album: 'Album', liseuse: 'Liseuse', audio: 'Audio' };
 const PROVENANCES = { librairie: 'Librairie', occasion: 'Occasion', mediatheque: 'Médiathèque', cadeau: 'Cadeau', boite: 'Boîte à livres', pret: 'Prêt d’un proche', numerique: 'Numérique' };
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -144,7 +145,7 @@ const nomsAuteurs = s => (Array.isArray(s) ? s : String(s).replace(/\(.*\)/, '')
 function profil() {
   const p = { genre: {}, auteur: {}, epoque: {}, taille: {}, pays: {}, tag: {}, vus: {}, aimes: [], n: 0 }, add = (o, k, w) => { if (k) o[k] = (o[k] || 0) + w; };
   for (const b of livres()) {
-    let w = b.note ? b.note - 2.7 : { lu: .6, encours: .5, pal: .3, envie: .5, abandon: -1.2 }[b.statut] || 0; if (b.coeur) w += 1.3;
+    let w = b.note ? b.note - 2.7 : { lu: .6, encours: .5, pal: .3, envie: .5, abandon: -1.2, ecarte: -.3 }[b.statut] || 0; if (b.coeur) w += 1.3;
     if (b.statut === 'lu') { p.n++; add(p.vus, b.genre, 1); if (b.fin && ecartJ(b.fin, iso()) > 1100) w *= .7; }
     const c = connu(b);
     add(p.genre, b.genre, w); for (const a of nomsAuteurs(b.auteurs || [])) add(p.auteur, a, w); if (anneeO(b)) add(p.epoque, decennie(anneeO(b)), w); add(p.taille, taille(b.pages) || c?.longueur, w); add(p.pays, c?.pays, w); for (const t of c?.tags || '') add(p.tag, t, w);
@@ -287,7 +288,7 @@ const Synchro = {
   /* À la première connexion d'un appareil déjà rempli : un livre présent des deux côtés ne compte qu'une fois */
   sansDoubles(lointains) {
     const K = new Map(tous().filter(b => lointains.has(b.id)).map(b => [cleL(b), b.id]));
-    for (const b of tous()) { const id = !lointains.has(b.id) && K.get(cleL(b)); if (!id) continue; const a = L(id), avance = x => ['hors', 'envie', 'pal', 'abandon', 'encours', 'lu'].indexOf(x.statut), [x, y] = avance(b) > avance(a) ? [b, a] : [a, b];
+    for (const b of tous()) { const id = !lointains.has(b.id) && K.get(cleL(b)); if (!id) continue; const a = L(id), avance = x => ['hors', 'envie', 'pal', 'ecarte', 'abandon', 'encours', 'lu'].indexOf(x.statut), [x, y] = avance(b) > avance(a) ? [b, a] : [a, b];
       enreg('livres', { ...y, ...x, id }); for (const s of seances()) if (s.livre === b.id) enreg('seances', { ...s, livre: id });
       for (const l of [...E.listes.values()]) if (l.livres.includes(b.id)) { const N = { ...l.notes }; if (N[b.id]) { N[id] ||= N[b.id]; delete N[b.id]; } enreg('listes', { ...l, notes: N, livres: [...new Set(l.livres.map(i => i === b.id ? id : i))] }); }
       for (const d of [...E.defis.values()]) if (d.cases?.some(c => c.livre === b.id || c.prevu === b.id)) enreg('defis', { ...d, cases: d.cases.map(c => ({ ...c, ...(c.livre === b.id ? { livre: id } : {}), ...(c.prevu === b.id ? { prevu: id } : {}) })) });
@@ -322,7 +323,7 @@ function lisCsv(txt) {
   const T = csvLignes(txt); if (T.length < 2) return null; const H = T[0].map(norme), ix = {}; for (const k in COLONNES) { const i = COLONNES[k].map(n => H.indexOf(n)).find(i => i >= 0); if (i !== undefined) ix[k] = i; }
   if (ix.titre === undefined) return null; const v = (r, k) => ix[k] === undefined ? '' : String(r[ix[k]] ?? '').trim(), nb = s => parseFloat(String(s).replace(',', '.')) || 0, mx = Math.max(0, ...T.slice(1).map(r => nb(v(r, 'note')))), ech = mx > 10 ? 4 : mx > 5 ? 2 : 1;
   return T.slice(1).map(r => {
-    const s = norme(v(r, 'statut')), fin = dateLibre(v(r, 'fin')), st = /abandon|did not|dnf/.test(s) ? 'abandon' : /envie|wish|souhait|pense bete/.test(s) ? 'envie' : /non lu|a lire|to read|pal\b|not read/.test(s) ? 'pal' : /current|en cours|reading now/.test(s) ? 'encours' : /(^| )(lu|lus|read|termine)( |$)/.test(s) || fin ? 'lu' : 'pal';
+    const s = norme(v(r, 'statut')), fin = dateLibre(v(r, 'fin')), st = /abandon|did not|dnf/.test(s) ? 'abandon' : /pas au programme|ne lirai pas|not interested/.test(s) ? 'ecarte' : /envie|wish|souhait|pense bete/.test(s) ? 'envie' : /non lu|a lire|to read|pal\b|not read/.test(s) ? 'pal' : /current|en cours|reading now/.test(s) ? 'encours' : /(^| )(lu|lus|read|termine)( |$)/.test(s) || fin ? 'lu' : 'pal';
     let a = v(r, 'auteur'); if (/^[^,]+, [^,]+$/.test(a) && ix.auteur !== undefined && !norme(T[0][ix.auteur]).startsWith('auteurs')) a = a.split(', ').reverse().join(' ');
     const note = Math.min(5, Math.round(nb(v(r, 'note')) / ech * 2) / 2);
     return { titre: v(r, 'titre').replace(/\s*\([^)]*#\d+\)$/, ''), auteurs: a ? a.split(/ ?; ?| \/ /).filter(Boolean) : [], isbn: isbn13(v(r, 'isbn')), pages: parseInt(v(r, 'pages')) || undefined, statut: st, note: note || undefined, fin: st === 'lu' || st === 'abandon' ? fin : '', debut: dateLibre(v(r, 'debut')), editeur: v(r, 'editeur'), annee: +(v(r, 'annee').match(/\d{4}/)?.[0] || 0) || undefined, anneeOeuvre: +(v(r, 'orig').match(/\d{4}/)?.[0] || 0) || undefined, genre: GENRE_INV[norme(v(r, 'genre'))] || '', avis: v(r, 'avis').replace(/<br\s*\/?>/gi, '\n').slice(0, 6000), ajout: dateLibre(v(r, 'ajout')) || iso(), prix: nb(v(r, 'prix')) || undefined, possede: /^([1-9]|oui|yes|true)/i.test(v(r, 'possede')) || undefined, etiquettes: v(r, 'etiquettes') ? v(r, 'etiquettes').split(/, ?/) : undefined };
