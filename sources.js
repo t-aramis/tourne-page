@@ -108,7 +108,7 @@ const Sources = (() => {
       titre, sousTitre: (t.e || []).filter(x => !/^\[|^roman$|texte int/i.test(x)).slice(0, 1).join(''), auteurs, annee: +an || 0, editeur, collection, pages, isbn, prix, resume, langue,
       haut: cm >= 10 && cm <= 45 ? cm : 0, format: /poche|folio|points|j'ai lu|pocket|babel|10-18/i.test(collection + ' ' + editeur) || (cm && cm <= 18 && !/bande/i.test(formes)) ? 'poche' : cm ? 'grand' : '',
       genre: genreDe({ cadre, dewey, formes, sujets, collection, editeur, texte: resume, titre }), critique: /\(critique\)/.test(dewey) || cadre === '800',
-      ark, gros: /feryane|vue d.?[œo]e?il|voir de pr[èe]s|gabelire|grands caract/i.test(editeur + ' ' + titre), club: /france loisirs|grand livre du mois|noyelles/i.test(editeur), source: 'BnF'
+      ark, gros: /feryane|vue d.?[œo]e?il|voir de pr[èe]s|gabelire|grands caract/i.test(editeur + ' ' + titre), club: /france loisirs|grand livre du mois|noyelles/i.test(editeur), reed: /nouv|revue|augment|r[ée]impr|[2-9]e [ée]d|d[ée]finitive|collector|anniversaire/i.test((F[205] || []).map(x => (x.a || []).join(' ')).join(' ')), source: 'BnF'
     };
   }
   function lisBnf(xml) {
@@ -248,10 +248,18 @@ const Sources = (() => {
     return r;
   }
   /* Parutions récentes d'un auteur */
+  // collections qui ne publient (presque) que des textes déjà parus
+  const REED = /poche|folio|points|j'ai lu|pocket|babel|10 ?[-/] ?18|librio|pl[ée]iade|quarto|bouquins|omnibus|int[ée]grale|classiques|garnier|\bgf\b|[ée]tonnants|larousse|magnard|hatier|belin|nathan|collector|coffret|totem|piccolo|petite biblioth[èe]que|cahiers rouges|l'imaginaire|l'[ée]trang[èe]re|motifs|titres|libretto|po[ée]sie\/gallimard/i;
+  /* Vrai si la BnF ne connaît aucune édition française plus ancienne de ce livre (donc une vraie nouveauté) */
+  async function premiere(b, signal) {
+    const t = variantes(b.titre)[0], a = b.auteurs?.[0] || '', y = +b.annee; if (!y || !t) return true;
+    const r = await bnf(`bib.author all ${g(mots(a).pop() || '')} and bib.title adj ${g(sansArticle(t))} and bib.publicationdate < "${y}"${MONO} and bib.language any "fre"`, 5, signal);
+    return !r.some(memeOeuvre(t, a));
+  }
   /* Parutions récentes d'un ou plusieurs auteurs (une seule requête, auteurs reliés par « or ») */
   async function nouveautes(auteurs, annees, signal) {
     auteurs = [].concat(auteurs); const A = auteurs.map(x => mots(x).pop()), r = await bnf(`(${auteurs.map(x => `bib.author all ${g(x)}`).join(' or ')}) and bib.publicationdate any "${annees.join(' ')}"${MONO} and bib.language any "fre"`, Math.min(100, 30 + 12 * auteurs.length), signal), m = new Map;
-    for (const b of r) if (!b.gros && !b.critique && b.auteurs.some(x => A.some(a => mots(x).includes(a)))) { const k = cle(b); if (!m.has(k) || noteEdition(b) > noteEdition(m.get(k))) m.set(k, b); }
+    for (const b of r) if (!b.gros && !b.critique && !b.club && !b.reed && b.format !== 'poche' && !REED.test(b.collection + ' ' + b.editeur) && !/^(?:[œo]e?uvres|romans|th[ée][âa]tre complet|int[ée]grale|coffret|nouvelles compl)/i.test(b.titre) && b.auteurs.some(x => A.some(a => mots(x).includes(a)))) { const k = cle(b); if (!m.has(k) || noteEdition(b) > noteEdition(m.get(k))) m.set(k, b); }
     return [...m.values()].sort((x, y) => y.annee - x.annee);
   }
   /* Grands prix d'une année : la page « Prix littéraires 2026 » de Wikipédia en français, rubrique France.
@@ -273,5 +281,5 @@ const Sources = (() => {
     const j = JSON.parse(await charge('https://fr.wikipedia.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&redirects=1&origin=*&page=' + encodeURIComponent('Prix littéraires ' + annee), signal));
     return j.parse ? lisPrix(j.parse.wikitext, annee) : []; // la page de l'année n'existe pas encore
   }
-  return { comics, cherche, parIsbn, editions, precise, nouveautes, prix, _lisPrix: lisPrix, isbn13, norme, utiles, cle, _lisBnf: lisBnf, _regroupe: regroupe };
+  return { comics, cherche, parIsbn, editions, precise, nouveautes, premiere, prix, _lisPrix: lisPrix, isbn13, norme, utiles, cle, _lisBnf: lisBnf, _regroupe: regroupe };
 })();

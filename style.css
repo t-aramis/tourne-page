@@ -180,10 +180,12 @@ html.glisse,html.glisse *{cursor:grabbing!important}html.glisse{overscroll-behav
 .tranche em.tete{padding:0;top:0;left:0;right:0;width:auto;transform:none;border-radius:2px 2px 0 0;overflow:hidden}.tranche em.tete svg,.dos em.tete svg{display:block;width:100%;height:100%}.dos em.tete{padding:0;position:absolute;top:0;bottom:0;right:0;width:36px;border-radius:0 2px 2px 0;overflow:hidden}.dos em.tete svg{transform:rotate(90deg) scale(1.6)}
 
 /* Pile à lire */
-.pileP{display:grid;grid-template-columns:minmax(0,560px);justify-content:center;gap:22px}.pileP .tirage{gap:16px}
+.pileB{margin-top:22px;padding:clamp(20px,3vw,36px)}.pileG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:start}.pileInfo{gap:18px;position:sticky;top:24px}.pileInfo .tirage{gap:16px;margin-top:6px}
+@media(max-width:960px){.pileG{grid-template-columns:minmax(0,1fr)}.pileInfo{position:static}}
 .dos.tire{transform:translateX(26px);outline:3px solid var(--nuit);outline-offset:2px;z-index:1}button.dos.tire:hover{transform:translateX(26px)}
 
 .duo{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;margin-top:26px}@media(max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}}
 .jours button{border:0;padding:0;border-radius:3px;background:var(--pisteb);cursor:pointer;min-height:0}.jours button:hover,.jours button:focus-visible{outline:2px solid var(--nuit);outline-offset:1px}
 .seance{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:14px;align-items:start}.seance .couv{width:56px}
-.profilL{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}@media(max-width:600px){.profilL{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profilL>div{padding:12px}.profilL .etq{white-space:normal}}.profilL>div{background:var(--carte);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}.profilL h3{font-size:15px}.profilL .lg{gap:6px}
+.profilB{gap:18px;padding:clamp(20px,3vw,34px)}.profilL{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px 28px;margin:0}.profilL>div{border-top:3px solid var(--lilas);padding-top:10px}.profilL dt{font-size:14px;color:var(--doux);font-weight:600}.profilL dd{margin:4px 0 0;font-size:18px;font-weight:600;line-height:1.35}
+@media(max-width:600px){.profilL{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.profilL dd{font-size:16px}}
