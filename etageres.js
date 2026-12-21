@@ -30,6 +30,13 @@ function texteTranche(b, l, h, d, bords) {
   const complet = (b.auteurs?.[0] || '').replace(/\s*\(.*?\)/g, ''), noms = [...new Set([complet, nomFamille(complet)])].filter(Boolean).map(n => [n, large(d.majA ? n.toUpperCase() : n, CHASSE[d.pa]) * 1.02]), P = CHASSE[d.pt], li = interT(d.pt), w = l - 4, L = h - bords, M = String((d.maj ? (d.texte || b.titre).toUpperCase() : d.texte || b.titre) || '').split(' ').map(m => large(m, P) * 1.04), esp = large(' ', P);
   const lignes = c => { let k = 1, x = 0; for (const m of M) { if (m * c > L) return 99; if (x && (x + m) * c > L) { k++; x = 0; } x += m + esp; } return k; };
   let seul = null;
+  // D'abord titre et auteur sur une même ligne, aux deux bouts de la tranche, dès qu'ils y tiennent à une taille raisonnable :
+  // le texte ne cherche pas à remplir l'épaisseur du livre
+  for (let c = Math.min(22, w * .72), haut = 0; c >= 9.5; c -= .5) {
+    const k = lignes(c); if (k > 1 || c * li > w) continue; haut ||= c; if (c < haut * .62) break;
+    const long = somme(M, m => m + esp) * c, p = Math.min(16, Math.max(9.5, c * .78));
+    for (const [nom, n] of noms) if (long + n * p + 14 <= L && p * 1.15 <= w) return { c, k, p, nom, pos: 'bout' };
+  }
   for (let c = Math.min(22, w * .72); c >= 9.5; c -= .5) {
     const k = lignes(c), e = k * c * li; if (e > w) continue;
     const long = somme(M, m => m + esp) * c, p = Math.min(16, Math.max(9.5, c * .78)); seul ||= { c, k };
