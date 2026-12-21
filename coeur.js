@@ -59,7 +59,11 @@ function enreg(c, o) { o = { ...o, id: o.id || uid(), maj: Date.now() }; if (c =
 function ote(c, id) { const o = E[c].get(id); E[c].delete(id); SUPPR[id] = Date.now(); Base.ote(c, id); Base.divers('suppr', SUPPR); signale(); return o; }
 const regle = ch => { R = { ...R, ...ch, maj: Date.now() }; Base.divers('reglages', R); signale(); };
 /* Un livre de statut « hors » figure seulement dans des listes : il ne compte ni dans la bibliothèque, ni dans la pile à lire, les challenges ou les statistiques */
-const majLivre = (id, ch) => { const a = E.livres.get(id); if (ch.statut === 'lu') setTimeout(() => posePrevus(id)); return enreg('livres', { ...a, ...(a?.statut === 'hors' && ch.statut && ch.statut !== 'hors' ? { ajout: iso() } : {}), ...ch }); };
+// Un livre lu qui repart dans la pile ou en lecture : sa lecture terminée est gardée dans « lectures » (relecture)
+const archive = (a, ch) => a?.statut === 'lu' && (ch.statut === 'pal' || ch.statut === 'encours') && !('lectures' in ch) ? { lectures: [...(a.lectures || []), { debut: a.debut || '', fin: a.fin || '' }], fin: '', debut: ch.statut === 'encours' ? iso() : undefined, page: ch.statut === 'encours' ? 0 : undefined } : {};
+const majLivre = (id, ch) => { const a = E.livres.get(id); if (ch.statut === 'lu') setTimeout(() => posePrevus(id)); return enreg('livres', { ...a, ...(a?.statut === 'hors' && ch.statut && ch.statut !== 'hors' ? { ajout: iso() } : {}), ...ch, ...archive(a, ch) }); };
+const dejaLu = b => b?.statut === 'lu' || !!b?.lectures?.length;
+const nomStatut = b => b.lectures?.length && b.statut === 'pal' ? 'À relire' : b.lectures?.length && b.statut === 'encours' ? 'En relecture' : STATUTS[b.statut];
 const tous = () => [...E.livres.values()], livres = () => tous().filter(b => b.statut !== 'hors'), L = id => E.livres.get(id), seances = () => [...E.seances.values()];
 const pref = () => ({ but: 20, unite: 'pages', ...R });
 const auteur = b => (b.auteurs || []).join(', ');
@@ -213,15 +217,15 @@ function repond(t, x, k, p) {
     g: () => v.includes(x.genre), p: () => v.includes(x.pays), np: () => !!x.pays && !v.includes(x.pays), l: () => v.includes(x.longueur), t: () => v.some(z => (x.tags || '').includes(z)),
     a: () => { const [, d, f] = v[0].replace('Z', y - 1).replaceAll('Y', y).match(/^(-?\d+)-(\d+)$/); return !!x.annee && x.annee >= +d && x.annee <= +f; },
     r: () => v.some(z => T.includes(motsDe(z))), au: () => v.some(z => motsDe(x.auteur).includes(motsDe(z))), n: () => noms.length > 0 && !noms.some(z => z in p.auteur), e: () => !!x.genre && !p.vus[x.genre], aime: () => p.aimes.some(b => nomsAuteurs(b.auteurs || []).some(z => noms.includes(z))),
-    ini: () => !!R.prenom && norme(x.titre)[0] === norme(R.prenom)[0], mots: () => { const n = norme(x.titre).split(' ').length; return +v[0] === 1 ? n === 1 : n >= +v[0]; }, prix: () => PRIX.some(z => z.titre === x.titre), pile: () => x.statut === 'pal', relu: () => x.statut === 'lu' && (x.note >= 4 || x.coeur), tout: () => true
+    ini: () => !!R.prenom && norme(x.titre)[0] === norme(R.prenom)[0], mots: () => { const n = norme(x.titre).split(' ').length; return +v[0] === 1 ? n === 1 : n >= +v[0]; }, prix: () => PRIX.some(z => z.titre === x.titre), pile: () => x.statut === 'pal', relu: () => x.statut === 'lu' && (x.note >= 4 || x.coeur) || x.statut === 'pal' && x.relu, tout: () => true
   })[q]());
 }
 const cleX = x => x.cle ??= cleL({ titre: x.titre, genre: x.genre, auteurs: x.auteur.split(/, | et /) }), TITRES = new Map(SELECTION.map(x => [x.titre, x])), cleTitre = t => TITRES.has(t) && cleX(TITRES.get(t));
-const enFiche = b => { const x = connu(b) || {}; return { titre: b.titre, auteur: auteur(b), auteurs: b.auteurs, annee: anneeO(b), genre: b.genre || x.genre || '', pays: x.pays || '', longueur: taille(b.pages) || x.longueur || '', tags: x.tags || '', statut: b.statut, note: b.note, coeur: b.coeur }; };
+const enFiche = b => { const x = connu(b) || {}; return { titre: b.titre, auteur: auteur(b), auteurs: b.auteurs, annee: anneeO(b), genre: b.genre || x.genre || '', pays: x.pays || '', longueur: taille(b.pages) || x.longueur || '', tags: x.tags || '', statut: b.statut, note: b.note, coeur: b.coeur, relu: !!b.lectures?.length }; };
 /* Idées pour un thème : d'abord tes propres livres à lire, puis les autres, classés selon tes goûts */
 function idees(theme, { sauf = new Set } = {}) {
   const t = THEME.get(theme), p = profil(), O = [], relu = t?.criteres.relu, refus = new Set(R.refus || []), vus = new Set;
-  for (const b of tous()) { const k = cleL(b); vus.add(k); if (sauf.has(k) || !(relu ? b.statut === 'lu' : ['pal', 'envie', 'hors'].includes(b.statut))) continue; const x = enFiche(b); if (t && repond(t, x, k, p)) O.push({ b, k, x, s: evalue(x, p).s + (b.statut === 'hors' ? 1 : 2.5) }); }
+  for (const b of tous()) { const k = cleL(b); vus.add(k); if (sauf.has(k) || !(relu ? b.statut === 'lu' || b.statut === 'pal' && b.lectures?.length : ['pal', 'envie', 'hors'].includes(b.statut))) continue; const x = enFiche(b); if (t && repond(t, x, k, p)) O.push({ b, k, x, s: evalue(x, p).s + (b.statut === 'hors' ? 1 : 2.5) }); }
   if (t && !relu && !t.criteres.pile) for (const x of [...SELECTION, ...PRIX.filter(z => !TITRES.has(z.titre)).map(dePrix), ...t.titres.filter(z => z.includes('~')).map(z => PLUS.get(z))]) { const k = cleX(x); if (vus.has(k) || sauf.has(k) || refus.has(k)) continue; if (repond(t, x, k, p)) { vus.add(k); O.push({ k, x, s: evalue(x, p).s + (t.titres.length && x.annee ? .4 : 0) }); } }
   O.sort((a, b) => b.s - a.s); const A = new Set, un = [], deux = []; for (const o of O) { const n = nomsAuteurs(o.x.auteur)[0]; (A.has(n) ? deux : un).push(o); A.add(n); } return [...un, ...deux];
 }
