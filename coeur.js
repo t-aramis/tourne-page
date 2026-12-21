@@ -4,6 +4,8 @@
 /* ---------- petits outils ---------- */
 const { norme, isbn13 } = Sources;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+// moment où un livre est entré dans la pile à lire (pour les anciens : sa création)
+const tPileA = b => { const n = parseInt(String(b.id || '').slice(0, 8), 36); return n > 1.4e12 && n < 2.2e12 ? n : Date.parse(b.ajout || '') || Date.now(); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const iso = (d = new Date) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const jour = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
@@ -53,7 +55,7 @@ const Base = {
 const canal = 'BroadcastChannel' in window ? new BroadcastChannel('tournepage') : null;
 let signalT = 0; const signale = () => { clearTimeout(signalT); signalT = setTimeout(() => { canal?.postMessage('maj'); Synchro.bientot(); }, 300); };
 
-function enreg(c, o) { o = { ...o, id: o.id || uid(), maj: Date.now() }; for (const k in o) if (o[k] === undefined || o[k] === '') delete o[k]; E[c].set(o.id, o); delete SUPPR[o.id]; Base.met(c, o); signale(); return o; }
+function enreg(c, o) { o = { ...o, id: o.id || uid(), maj: Date.now() }; if (c === 'livres') { const a = E.livres.get(o.id); if (o.statut === 'pal' && !o.pile) o.pile = a?.statut === 'pal' ? tPileA(a) : o.maj; else if (o.statut !== 'pal') delete o.pile; } for (const k in o) if (o[k] === undefined || o[k] === '') delete o[k]; E[c].set(o.id, o); delete SUPPR[o.id]; Base.met(c, o); signale(); return o; }
 function ote(c, id) { const o = E[c].get(id); E[c].delete(id); SUPPR[id] = Date.now(); Base.ote(c, id); Base.divers('suppr', SUPPR); signale(); return o; }
 const regle = ch => { R = { ...R, ...ch, maj: Date.now() }; Base.divers('reglages', R); signale(); };
 /* Un livre de statut « hors » figure seulement dans des listes : il ne compte ni dans la bibliothèque, ni dans la pile à lire, les challenges ou les statistiques */
